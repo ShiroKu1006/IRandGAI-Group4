@@ -1,0 +1,13 @@
+{
+  "question_id": "Q02",
+  "question": "PostgreSQL 的 CREATE VIEW 會建立什麼？底層查詢會在什麼時候執行？",
+  "method": "m1",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "`CREATE VIEW` 會建立一個虛擬表格（View），它本身不儲存實際的資料，只儲存 SQL 查詢指令。底層查詢會在每次對該檢視表（View）進行查詢（例如執行 `SELECT`）時執行。",
+  "usage": {
+    "input_tokens": 44,
+    "output_tokens": 55,
+    "total_tokens": 99
+  },
+  "score": 1
+}

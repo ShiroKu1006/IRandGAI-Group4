@@ -1,0 +1,13 @@
+{
+  "question_id": "Q04",
+  "question": "我們這組的 PostgreSQL 18 測試資料表，上一次執行 VACUUM 前有多少筆失效的資料列（dead tuples）？",
+  "method": "m1",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "資訊不足，無法得知。",
+  "usage": {
+    "input_tokens": 58,
+    "output_tokens": 6,
+    "total_tokens": 64
+  },
+  "score": 1
+}

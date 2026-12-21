@@ -1,0 +1,13 @@
+{
+  "question_id": "Q01",
+  "question": "在 PostgreSQL 中，VACUUM 會如何處理失效的資料列（dead tuples）？",
+  "method": "m1",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "VACUUM 會標記失效資料列（dead tuples）佔用的空間為可重複使用，以便後續的新資料寫入，但預設不會將這些磁碟空間釋放給作業系統。",
+  "usage": {
+    "input_tokens": 46,
+    "output_tokens": 44,
+    "total_tokens": 90
+  },
+  "score": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": "Q05",
+  "question": "在 PostgreSQL 中，ANALYZE 會收集哪些統計資訊？哪個元件會使用這些資訊？",
+  "method": "m1",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "ANALYZE 會收集資料表與索引中資料分佈的統計資訊，並存放在系統目錄 `pg_statistic`（檢視表為 `pg_stats`）中。主要收集的資訊包括：每欄的資料列總數、不同值的數量（n_distinct）、最常見的值（MCV, Most Common Values）及其頻率、直方圖（Histogram）以表示資料的分佈狀況，以及欄位的平均寬度與null值比例。\n\n查詢規劃器（Query Planner，或稱 Optimizer）會使用這些統計資訊來估算不同執行計畫的成本（Cost），進而選擇最有效率的查詢執行路徑。",
+  "usage": {
+    "input_tokens": 47,
+    "output_tokens": 141,
+    "total_tokens": 188
+  },
+  "score": 0
+}

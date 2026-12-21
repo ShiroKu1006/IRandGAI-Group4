@@ -68,6 +68,51 @@
 
 搜尋最多回傳 10 筆正分結果，處理空白、詞彙表外及無結果查詢。介面顯示索引網頁數、標題、HTTP/HTTPS 連結、純文字摘要與分數，不直接渲染爬取的 HTML。
 
+## 期末專題 M1（Direct LLM）
+
+期末專題以 [FinalProject.pdf](../期末題目/FinalProject.pdf) 為依據。M1 透過 Google 官方 Gemini API 的 `generateContent` 呼叫 `gemini-3.5-flash-lite`，作為 M2 和 M3 的對照組。正式比較時，三種方法使用相同的模型與生成設定。
+
+### 題庫與模型輸入
+
+| 題庫檔案 | 題號 | 實驗階段 |
+| --- | --- | --- |
+| `input/adaptation.json` | `Q01`–`Q04` | 適應 |
+| `input/held_out.json` | `Q05`–`Q08` | 保留測試 |
+
+兩份檔案皆為 JSON 陣列，每題只含 `question_id` 和 `question`。題號跨檔唯一，階段由檔名辨識。參考答案與預期拒答另存於評分資料。
+
+**每次呼叫的使用者輸入只放 `question` 的原始自然語言文字。** 固定的共用回答格式指示放在系統指示。M1 不檢索文件，也不傳入題號、實驗階段、參考答案、評分、技能、記憶或前一題的對話。
+
+> 請以問題使用的語言簡潔回答。若資訊不足以可靠作答，請明確說明。只輸出答案文字。
+
+### 模型回答與結果檔
+
+**模型只生成 `respond` 的答案文字。** 程式將答案原樣存入 `respond`，並組裝整份結果 JSON。`question_id` 和 `question` 取自題庫，`model` 和 `method` 取自執行設定，`usage` 取自 API 回報的 token 用量。`score` 由程式初始化為 `-1`，評分後填 `0` 或 `1`。未評分的結果排除於正確率計算。
+
+每題一份 JSON，路徑格式為 `output/{model}/m{num}/{model}_m{num}_Q{num}.json`。例如 `output/gemini-3.5-flash-lite/m1/gemini-3.5-flash-lite_m1_Q01.json`。下方答案與 token 數字為格式示例，實際用量以 API 回報為準。
+
+```json
+{
+  "question_id": "Q01",
+  "question": "What does VACUUM do in PostgreSQL?",
+  "method": "m1",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "VACUUM reclaims space occupied by dead tuples for reuse.",
+  "usage": {
+    "input_tokens": 32,
+    "output_tokens": 18,
+    "total_tokens": 50
+  },
+  "score": -1
+}
+```
+
+### 執行與續跑
+
+- **指定單題**時，以題號從兩份題庫找到問題。若同名結果已存在，保留原檔並提示停止，不呼叫 API。
+- **整批執行**時，先讀 `adaptation.json`，再讀 `held_out.json`，各自依檔內順序執行。呼叫 API 前檢查結果檔，跳過已有結果的題目。
+- **API 呼叫失敗**時，記錄題號、時間及錯誤類型後停止執行。保留已完成的結果，失敗題不產生答案檔。重新執行批次即可從第一道尚未完成的題目接續。
+
 ## 安裝、開發與建置命令
 
 以下使用 Windows PowerShell。前端命令在 `code/frontend` 執行：

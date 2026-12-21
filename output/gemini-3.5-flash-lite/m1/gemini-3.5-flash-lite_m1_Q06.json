@@ -1,0 +1,13 @@
+{
+  "question_id": "Q06",
+  "question": "PostgreSQL 的 CREATE TABLE AS 如何決定新資料表的欄位名稱和資料型別？",
+  "method": "m1",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "新資料表的欄位名稱預設繼承自查詢結果中的欄位名稱（或可透過在 `CREATE TABLE AS` 前指定欄位清單來覆寫），資料型別則由查詢結果運算式的評估結果來決定。",
+  "usage": {
+    "input_tokens": 46,
+    "output_tokens": 53,
+    "total_tokens": 99
+  },
+  "score": 1
+}

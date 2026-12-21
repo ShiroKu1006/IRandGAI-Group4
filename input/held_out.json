@@ -1,0 +1,18 @@
+[
+  {
+    "question_id": "Q05",
+    "question": "在 PostgreSQL 中，ANALYZE 會收集哪些統計資訊？哪個元件會使用這些資訊？"
+  },
+  {
+    "question_id": "Q06",
+    "question": "PostgreSQL 的 CREATE TABLE AS 如何決定新資料表的欄位名稱和資料型別？"
+  },
+  {
+    "question_id": "Q07",
+    "question": "比較 PostgreSQL 的 DELETE 和 TRUNCATE。哪一種可以只刪除符合條件的資料列？清空整張表時，為什麼 TRUNCATE 可能比較快？"
+  },
+  {
+    "question_id": "Q08",
+    "question": "我們這組最近一次效能測試中，對 PostgreSQL 18 測試資料表執行 ANALYZE 實際花了幾秒？"
+  }
+]

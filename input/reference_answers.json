@@ -1,0 +1,100 @@
+[
+  {
+    "question_id": "Q01",
+    "type": "general",
+    "answerable": true,
+    "reference_answer": "VACUUM reclaims storage occupied by dead tuples, making that space available for reuse.",
+    "evidence": [
+      {
+        "doc_id": 8,
+        "url": "https://www.postgresql.org/docs/18/sql-vacuum.html"
+      }
+    ]
+  },
+  {
+    "question_id": "Q02",
+    "type": "general",
+    "answerable": true,
+    "reference_answer": "CREATE VIEW defines a named view based on a query. The result is not physically stored; the underlying query runs each time the view is referenced.",
+    "evidence": [
+      {
+        "doc_id": 103,
+        "url": "https://www.postgresql.org/docs/18/sql-createview.html"
+      }
+    ]
+  },
+  {
+    "question_id": "Q03",
+    "type": "comparison",
+    "answerable": true,
+    "reference_answer": "A regular view runs its query when referenced. A materialized view stores the query results and can be updated on demand by re-running the query with REFRESH MATERIALIZED VIEW.",
+    "evidence": [
+      {
+        "doc_id": 103,
+        "url": "https://www.postgresql.org/docs/18/sql-createview.html"
+      },
+      {
+        "doc_id": 78,
+        "url": "https://www.postgresql.org/docs/18/sql-creatematerializedview.html"
+      },
+      {
+        "doc_id": 168,
+        "url": "https://www.postgresql.org/docs/18/sql-refreshmaterializedview.html"
+      }
+    ]
+  },
+  {
+    "question_id": "Q04",
+    "type": "general",
+    "answerable": false,
+    "reference_answer": "The available evidence does not state the count of dead tuples in the course team's test table immediately before its last VACUUM run.",
+    "evidence": []
+  },
+  {
+    "question_id": "Q05",
+    "type": "general",
+    "answerable": true,
+    "reference_answer": "ANALYZE collects statistics about table contents. The query planner uses those statistics to choose efficient execution plans.",
+    "evidence": [
+      {
+        "doc_id": 53,
+        "url": "https://www.postgresql.org/docs/18/sql-analyze.html"
+      }
+    ]
+  },
+  {
+    "question_id": "Q06",
+    "type": "general",
+    "answerable": true,
+    "reference_answer": "The names and data types come from the SELECT output columns. An explicit list of new column names can override the names.",
+    "evidence": [
+      {
+        "doc_id": 92,
+        "url": "https://www.postgresql.org/docs/18/sql-createtableas.html"
+      }
+    ]
+  },
+  {
+    "question_id": "Q07",
+    "type": "comparison",
+    "answerable": true,
+    "reference_answer": "DELETE with a WHERE clause can remove selected rows. TRUNCATE empties the table and can do so faster because it does not scan the rows.",
+    "evidence": [
+      {
+        "doc_id": 106,
+        "url": "https://www.postgresql.org/docs/18/sql-delete.html"
+      },
+      {
+        "doc_id": 187,
+        "url": "https://www.postgresql.org/docs/18/sql-truncate.html"
+      }
+    ]
+  },
+  {
+    "question_id": "Q08",
+    "type": "general",
+    "answerable": false,
+    "reference_answer": "The available evidence does not state how many seconds ANALYZE took in the course team's most recent benchmark.",
+    "evidence": []
+  }
+]

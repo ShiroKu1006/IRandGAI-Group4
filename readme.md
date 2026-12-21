@@ -184,6 +184,21 @@ Flask 預設載入 `data/index-pg18.json`。若目前的 PowerShell 曾將 `SEAR
 
 固定查詢、人工相關性判定、TF-IDF 基準結果與 BM25 比較的重現步驟，見 [評估 README](code/backend/evaluation/README.md)。
 
+## 期末專題 M1 · Gemini 3.5 Flash-Lite
+
+在 `IRandGAI` 環境執行，並在 repository 根目錄的 `.env` 設定 `GEMINI_API_KEY`。變數名稱見 `.env.example`。若目前的程序已設定同名環境變數，M1 優先使用該值。
+
+從 repository 根目錄擇一執行：
+
+```powershell
+python code/backend/experiments/m1.py --question-id Q01
+python code/backend/experiments/m1.py --batch
+```
+
+預設讀取 `input/adaptation.json` 和 `input/held_out.json`，結果寫入 `output/gemini-3.5-flash-lite/m1/`。開發驗證時可用 `--input-dir` 和 `--output-dir` 指向獨立的題庫與結果目錄。API 呼叫失敗會停止批次，並在結果目錄的 `failures.jsonl` 記錄失敗。重新執行批次會跳過已有結果的題目。
+
+題庫、模型輸入及結果欄位見 [期末專題 M1 規範](docs/guidelines.md#期末專題-m1direct-llm)。
+
 ## 前端檢查
 
 在 `code/frontend` 目錄執行：

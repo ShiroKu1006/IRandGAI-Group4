@@ -1,0 +1,18 @@
+[
+  {
+    "question_id": "Q01",
+    "question": "在 PostgreSQL 中，VACUUM 會如何處理失效的資料列（dead tuples）？"
+  },
+  {
+    "question_id": "Q02",
+    "question": "PostgreSQL 的 CREATE VIEW 會建立什麼？底層查詢會在什麼時候執行？"
+  },
+  {
+    "question_id": "Q03",
+    "question": "比較 PostgreSQL 的 CREATE VIEW 與 CREATE MATERIALIZED VIEW。底層的 SELECT 查詢何時執行？哪一種會儲存查詢結果，這些結果又要如何更新？"
+  },
+  {
+    "question_id": "Q04",
+    "question": "我們這組的 PostgreSQL 18 測試資料表，上一次執行 VACUUM 前有多少筆失效的資料列（dead tuples）？"
+  }
+]
