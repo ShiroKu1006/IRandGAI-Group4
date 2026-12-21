@@ -1,19 +1,8 @@
 import type { SearchResult } from './api.ts'
+import { toSafeHref } from './safeHref.ts'
 
 type ResultListProps = {
   results: SearchResult[]
-}
-
-// 連結只允許 http / https，其他協定（javascript: 等）一律不產生連結。
-function toSafeHref(rawUrl: string): string | null {
-  try {
-    const url = new URL(rawUrl)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-      ? url.href
-      : null
-  } catch {
-    return null
-  }
 }
 
 export default function ResultList({ results }: ResultListProps) {

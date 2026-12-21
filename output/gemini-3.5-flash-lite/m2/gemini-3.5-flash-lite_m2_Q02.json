@@ -1,0 +1,59 @@
+{
+  "question_id": "Q02",
+  "question": "PostgreSQL 的 CREATE VIEW 會建立什麼？底層查詢會在什麼時候執行？",
+  "method": "m2",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "[INSUFFICIENT_EVIDENCE] 提供的文件中沒有說明 `CREATE VIEW` 建立什麼以及底層查詢何時執行的資訊。",
+  "usage": {
+    "input_tokens": 1695,
+    "output_tokens": 31,
+    "total_tokens": 1726
+  },
+  "score": 0,
+  "index_snapshot": "index-pg18.json",
+  "skill_id": "evidence-based-answering",
+  "retrieved_documents": [
+    {
+      "doc_id": 151,
+      "title": "DROP VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-dropview.html",
+      "score": 0.6774386123096235,
+      "excerpt": "[ CASCADE | RESTRICT ] Description DROP VIEW drops an existing view. To execute this command you must be the owner of the view. Parameters IF EXISTS Do not throw an error if the view does not exist. A notice is issued in this case. name The name (optionally schema-qualified) of the view to remove. CASCADE Automatically drop objects that depend on the view (such as other views), and in turn all objects that depend on those objects (see Section 5.15 ). RESTRICT Refuse to drop the view if any objects depend on it. This is the default. Examples This command will remove the view called kinds : DROP VIEW kinds; Compatibility This command conforms to the SQL standard, except that the standard only allows one view to be dropped per command, and apart from the IF EXISTS option, which is a PostgreSQL extension. See Also ALTER VIEW , CREATE"
+    },
+    {
+      "doc_id": 103,
+      "title": "CREATE VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-createview.html",
+      "score": 0.6562378160769872,
+      "excerpt": "This will create a view that checks both the kind and classification of new rows. Create a view with a mix of updatable and non-updatable columns: CREATE VIEW comedies AS SELECT f.*, country_code_to_name(f.country_code) AS country, (SELECT avg(r.rating) FROM user_ratings r WHERE r.film_id = f.id) AS avg_rating FROM films f WHERE f.kind = 'Comedy'; This view will support INSERT , UPDATE and DELETE . All the columns from the films table will be updatable, whereas the computed columns country and avg_rating will be read-only. Create a recursive view consisting of the numbers from 1 to 100: CREATE RECURSIVE VIEW public.nums_1_100 (n) AS VALUES (1) UNION ALL SELECT n+1 FROM nums_1_100 WHERE n < 100; Notice that although the recursive view's name is schema-qualified in this CREATE , its internal self-reference is not schema-qualified. This is because the implicitly-created CTE's name cannot be schema-qualified. Compatibility CREATE OR REPLACE VIEW is a PostgreSQL"
+    },
+    {
+      "doc_id": 52,
+      "title": "ALTER VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-alterview.html",
+      "score": 0.6345317041283507,
+      "excerpt": "the security-barrier property of the view. The value must be a Boolean value, such as true or false . security_invoker ( boolean ) Changes the security-invoker property of the view. The value must be a Boolean value, such as true or false . Notes For historical reasons, ALTER TABLE can be used with views too; but the only variants of ALTER TABLE that are allowed with views are equivalent to the ones shown above. Examples To rename the view foo to bar : ALTER VIEW foo RENAME TO bar; To attach a default column value to an updatable view: CREATE TABLE base_table (id int, ts timestamptz); CREATE VIEW a_view AS SELECT * FROM base_table; ALTER VIEW a_view ALTER COLUMN ts SET DEFAULT now(); INSERT INTO base_table(id) VALUES(1); -- ts will receive a NULL INSERT INTO a_view(id) VALUES(2); -- ts will receive the current time Compatibility ALTER VIEW is a PostgreSQL"
+    },
+    {
+      "doc_id": 78,
+      "title": "CREATE MATERIALIZED VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-creatematerializedview.html",
+      "score": 0.529719342466122,
+      "excerpt": "materialized view; see Storage Parameters in the CREATE TABLE documentation for more information. All parameters supported for CREATE TABLE are also supported for CREATE MATERIALIZED VIEW . See CREATE TABLE for more information. TABLESPACE tablespace_name The tablespace_name is the name of the tablespace in which the new materialized view is to be created. If not specified, default_tablespace is consulted. query A SELECT , TABLE , or VALUES command. This query will run within a security-restricted operation; in particular, calls to functions that themselves create temporary tables will fail. Also, while the query is running, the search_path is temporarily changed to pg_catalog, pg_temp . WITH [ NO ] DATA This clause specifies whether or not the materialized view should be populated at creation time. If not, the materialized view will be flagged as unscannable and cannot be queried until REFRESH MATERIALIZED VIEW is used. Compatibility CREATE MATERIALIZED VIEW is a PostgreSQL"
+    },
+    {
+      "doc_id": 125,
+      "title": "DROP MATERIALIZED VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-dropmaterializedview.html",
+      "score": 0.4483243566403277,
+      "excerpt": "remove a materialized view Synopsis DROP MATERIALIZED VIEW [ IF EXISTS ] name [, ...] [ CASCADE | RESTRICT ] Description DROP MATERIALIZED VIEW drops an existing materialized view. To execute this command you must be the owner of the materialized view. Parameters IF EXISTS Do not throw an error if the materialized view does not exist. A notice is issued in this case. name The name (optionally schema-qualified) of the materialized view to remove. CASCADE Automatically drop objects that depend on the materialized view (such as other materialized views, or regular views), and in turn all objects that depend on those objects (see Section 5.15 ). RESTRICT Refuse to drop the materialized view if any objects depend on it. This is the default. Examples This command will remove the materialized view called order_summary : DROP MATERIALIZED VIEW order_summary; Compatibility DROP MATERIALIZED VIEW is a PostgreSQL extension. See Also CREATE"
+    }
+  ],
+  "abstained": true,
+  "citations": {
+    "status": "not_applicable",
+    "doc_ids": [],
+    "invalid_ids": []
+  },
+  "grounded": false
+}

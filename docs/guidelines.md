@@ -10,7 +10,7 @@
 - `code/backend/`：Flask API；`app.py` 定義路由，`environment.yml` 管理 Conda 環境。
 - `題目/`：作業規格與文字版本。
 
-前端透過 Vite 的 `/api` 代理呼叫 Flask。後端提供 `/api/health` 和 `/api/search`，demo 入口於啟動時載入離線索引。
+前端透過 Vite 的 `/api` 代理呼叫 Flask。後端提供 `/api/health`、`/api/search` 和 `/api/qa`。Demo 入口於啟動時載入一份離線索引，供關鍵字搜尋和文件問答使用。
 
 ## 架構與協作邊界
 
@@ -112,6 +112,15 @@
 - **指定單題**時，以題號從兩份題庫找到問題。若同名結果已存在，保留原檔並提示停止，不呼叫 API。
 - **整批執行**時，先讀 `adaptation.json`，再讀 `held_out.json`，各自依檔內順序執行。呼叫 API 前檢查結果檔，跳過已有結果的題目。
 - **API 呼叫失敗**時，記錄題號、時間及錯誤類型後停止執行。保留已完成的結果，失敗題不產生答案檔。重新執行批次即可從第一道尚未完成的題目接續。
+
+## 期末專題 M2（Static RAG）
+
+- 固定使用 `code/backend/data/index-pg18.json`。將原題交給 `SearchIndex.search`，最多取五筆，維持原排序。每篇從全文選出涵蓋最多不同有效查詢詞的連續 150 詞，同分取較早出現的節錄。
+- M2 共用 M1 的題庫、模型、生成設定及答案格式指示。可信規則與選定技能放在系統指示，原題和文件證據分別放在使用者訊息的兩個部分。沒有命中時不載入技能，證據為空陣列，仍沿用同一次回答呼叫。
+- 結果保留 M1 的欄位，另存 `index_snapshot`、`skill_id`、`retrieved_documents`、`abstained`、`citations` 和 `grounded`。`retrieved_documents` 依搜尋名次記錄 `doc_id`、`title`、`url`、`score` 和實際傳入模型的 `excerpt`。
+- `doc_id=8` 的模型引用格式為 `[D08]`。同一括號內以逗號分隔的 ID 會逐一驗證，例如 `[D08, D219]`。`citations.doc_ids` 依首次出現順序保存本題證據中的有效 ID 整數。`citations.invalid_ids` 以 `[ID]` 格式保存未通過驗證的 ID，原始引用文句留在 `respond`。若有無效引用，整題狀態為 `invalid`。其餘情況依有效引用、無引用作答或無引用拒答分為 `valid`、`missing`、`not_applicable`。拒答以 `[INSUFFICIENT_EVIDENCE]` 開頭。
+- `score` 初始為 `-1`，`grounded` 初始為 `null`。人工依參考答案評正確性，並對可回答題檢查引用的節錄是否支持答案。正式輸出在對應模型的 `m2/` 目錄，單題、批次和失敗續跑規則沿用 M1。
+- 網頁問答以 `POST /api/qa` 接收含 `question` 的 JSON 物件，套用同一個問答流程。HTTP 200 回傳 `status`、`answer`、`skill_id`、`citations`、`sources`。`status` 分為 `answered`、`no_match`、`insufficient_evidence`。零命中時 `answer` 為 `null`；有命中但拒答時回傳去除拒答標記的說明。每筆來源包含 `citation_id`、`title` 與索引中的 `url`，只列本題驗證通過的引用。輸入無效回 `400`，問答未配置回 `503`，生成失敗回 `502`。網頁請求不寫入批次結果。
 
 ## 安裝、開發與建置命令
 

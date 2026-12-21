@@ -1,4 +1,4 @@
-# 資訊檢索與生成式人工智慧：期中小組專題
+# 資訊檢索與生成式人工智慧小組專題
 
 本專題使用 React + TypeScript + Vite 開發前端，Flask 提供後端 API，Python 環境使用 Conda 管理，名稱統一為 `IRandGAI`。
 
@@ -198,6 +198,80 @@ python code/backend/experiments/m1.py --batch
 預設讀取 `input/adaptation.json` 和 `input/held_out.json`，結果寫入 `output/gemini-3.5-flash-lite/m1/`。開發驗證時可用 `--input-dir` 和 `--output-dir` 指向獨立的題庫與結果目錄。API 呼叫失敗會停止批次，並在結果目錄的 `failures.jsonl` 記錄失敗。重新執行批次會跳過已有結果的題目。
 
 題庫、模型輸入及結果欄位見 [期末專題 M1 規範](docs/guidelines.md#期末專題-m1direct-llm)。
+
+## 期末專題 M2 · 靜態 RAG
+
+M2 批次程式直接載入 `code/backend/data/index-pg18.json`，每題最多檢索 5 篇，每篇擷取最多 150 詞。離線驗證在 `IRandGAI` 環境下從 `code/backend` 執行。測試使用實際索引及模擬回覆，無需啟動網站或設定金鑰。
+
+```powershell
+python -B -m unittest discover -s tests -p test_m2.py -v
+```
+
+| 離線情境 | 預期 | 實際 |
+| --- | --- | --- |
+| 本題提供 `doc_id=8`，回覆引用 `[D08]` | `valid`，`doc_ids` 為 `[8]` | 符合 |
+| 回覆引用不存在的 `[D999999]` | `invalid`，保留原本標記 | 符合 |
+| 回覆引用索引中有、本題未提供的 `[D53]` | `invalid`，有效清單不含 `53` | 符合 |
+| 原查詢零命中 | 文件空陣列、技能為 `null`，同一次模擬回答明確拒答 | 符合 |
+
+正式執行時，從 repository 根目錄擇一執行以下命令。兩個命令都會呼叫 Gemini，使用與 M1 相同的金鑰設定。`--input-dir` 和 `--output-dir` 可指定獨立題庫和結果目錄。
+
+```powershell
+python code/backend/experiments/m2.py --question-id Q01
+python code/backend/experiments/m2.py --batch
+```
+
+每題寫入 `output/gemini-3.5-flash-lite/m2/gemini-3.5-flash-lite_m2_Qxx.json`。批次依序處理 adaptation、held-out 並跳過既有結果。生成失敗會記錄到 `failures.jsonl` 並停止，重新執行即可續跑。引用無效則留存該次回答供評分，詳細欄位見 [M2 結果規範](docs/guidelines.md#期末專題-m2static-rag)。
+
+- **Reviewer** 檢查期末規格和期中索引，確認原有搜尋核心已保留持久文件 ID 及全文。
+- **Design** 沿用 M1 的逐題輸出及 Gemini 設定，固定 M2 的檢索上限、證據節錄及引用契約，供 M3 共用。
+- **Builder** 接上批次入口、結構化上下文、兩種技能及引用驗證，並將模型實際收到的證據寫入結果。
+- **Auditor** 以合成問題和模擬 HTTP 回覆走批次入口，核對兩種技能、零命中、引用驗證、失敗續跑及 M1 請求格式。
+
+### 網頁展示
+
+以原本的 Vite 和 `indexed_app:create_indexed_app` 啟動方式開啟網站。頁面預設為「關鍵字搜尋」，可選「文件問答」提交 PostgreSQL 的自然語言問題，再切回關鍵字搜尋。文件問答使用後端的 `GEMINI_API_KEY`，索引與檢索規則沿用 M2，網頁請求不會寫入批次結果。
+
+先依[平日開發啟動步驟](#之後每天開發怎麼啟動)開啟兩個服務。在 Vite 網址加上 `/api/health`，確認回應為 `{"status":"ok"}`，再回到首頁操作。若開發頁空白，確認前後端終端機各只有一份服務，再重新啟動 Vite 並依當次終端機顯示的網址開啟頁面。
+
+| 展示情境 | 操作與畫面 |
+| --- | --- |
+| 關鍵字搜尋 | 搜尋 `SQL`，顯示最多 10 筆文件結果。 |
+| 一般問答 | 輸入 `What space does VACUUM reclaim from dead tuples?`，確認答案和 VACUUM 來源。 |
+| 比較問答 | 輸入 `Compare DELETE and TRUNCATE in PostgreSQL. Which supports WHERE, and which avoids scanning the table?`，檢查比較回答，並點開答案下方引用的 PostgreSQL 18 文件。模型可能依實際取得的段落指出證據不足。 |
+| 零命中 | 在文件問答輸入 `zzqvnmxxunknownterm`，顯示「找不到與這個問題相關的文件」。 |
+| 無效引用 | 依下方離線展示送出合成題，確認畫面警示 `[D999999]` 並只提供有效的 `[D08]` 來源。 |
+
+前端以 `POST /api/qa` 傳送 `{"question":"What is VACUUM?"}`。成功回應的 `status` 為 `answered`、`no_match` 或 `insufficient_evidence`，另帶 `answer`、`skill_id`、`citations` 與 `sources`。引用檢查只驗證 ID 是否屬於本題證據，評分時仍需人工檢查主張是否受節錄支持。
+
+從 `code/backend` 可執行 Flask 問答的離線測試。測試會載入正式索引並模擬 Gemini 回覆，無需設定金鑰。
+
+```powershell
+python -B -m unittest discover -s tests -p test_qa_api.py -v
+```
+
+### 離線展示無效引用
+
+在後端終端機按 `Ctrl+C` 停止原 Flask，讓 Vite 繼續執行。從 `code/backend` 的 `IRandGAI` 環境啟動下列展示。它使用相同的索引、引用驗證和 API，Gemini 回覆由本機程式提供，無須金鑰。
+
+```powershell
+python -B demo_invalid_citation.py
+```
+
+在「文件問答」輸入 `What space does VACUUM reclaim from dead tuples?`。應看到「回答含無效引用 [D999999]」，來源清單只顯示可點擊的 `[D08] VACUUM`。展示完成後按 `Ctrl+C`，依平日開發步驟啟動正常 Flask。
+
+## 期末專題接手
+
+期末需求見 [FinalProject.pdf](期末題目/FinalProject.pdf)。專案目前已有關鍵字搜尋、M1 直接問答批次，以及 M2 靜態 RAG 的批次與網頁模式。M3 的記憶流程沿用 M2 的檢索、上下文和技能路由，相關要求見 PDF §4.2 與 §6。
+
+| 修改範圍 | 先看 |
+| --- | --- |
+| 啟動、API 與索引 | [indexed_app.py](code/backend/indexed_app.py)、[app.py](code/backend/app.py)、[search.py](code/backend/search.py) |
+| 問答、引用與模型呼叫 | [qa.py](code/backend/qa.py)、[gemini.py](code/backend/gemini.py)、[context.md](code/backend/context.md)、[skill_router.py](code/backend/skill_router.py) 和 [skills](code/backend/skills/) |
+| 模式切換和來源顯示 | [App.tsx](code/frontend/src/App.tsx)、[QaResult.tsx](code/frontend/src/QaResult.tsx) |
+| 批次實驗 | [M1](code/backend/experiments/m1.py)、[M2](code/backend/experiments/m2.py)、[題庫與參考答案](input/) 和 [既有實驗輸出](output/) |
+
+網頁驗收使用合成題。批次結果保存在 `output/`，需要重現或比較時用 `--output-dir` 指向獨立目錄，保留既有評分與紀錄。變更檢索、提示詞、模型或技能時，先核對共用規範與實驗比較條件。使用 AI 工具時先讀 [AGENTS.md](AGENTS.md) 指向的規範，依任務授權確認可用的設定與 API。
 
 ## 前端檢查
 

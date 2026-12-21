@@ -1,0 +1,59 @@
+{
+  "question_id": "Q05",
+  "question": "在 PostgreSQL 中，ANALYZE 會收集哪些統計資訊？哪個元件會使用這些資訊？",
+  "method": "m2",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "[INSUFFICIENT_EVIDENCE] 提供的證據中沒有說明 ANALYZE 具體收集哪些統計資訊。",
+  "usage": {
+    "input_tokens": 1643,
+    "output_tokens": 26,
+    "total_tokens": 1669
+  },
+  "score": 0,
+  "index_snapshot": "index-pg18.json",
+  "skill_id": "evidence-based-answering",
+  "retrieved_documents": [
+    {
+      "doc_id": 53,
+      "title": "ANALYZE",
+      "url": "https://www.postgresql.org/docs/18/sql-analyze.html",
+      "score": 0.6139591265761176,
+      "excerpt": "or partitions (if any) are analyzed. Optionally, * can be specified after the table name to explicitly indicate that inheritance child tables (or partitions) are to be analyzed. column_name The name of a specific column to analyze. Defaults to all columns. Outputs When VERBOSE is specified, ANALYZE emits progress messages to indicate which table is currently being processed. Various statistics about the tables are printed as well. Notes To analyze a table, one must ordinarily have the MAINTAIN privilege on the table. However, database owners are allowed to analyze all tables in their databases, except shared catalogs. ANALYZE will skip over any tables that the calling user does not have permission to analyze. Foreign tables are analyzed only when explicitly selected. Not all foreign data wrappers support ANALYZE . If the table's wrapper does not support ANALYZE , the command prints a warning and does nothing. In the default PostgreSQL"
+    },
+    {
+      "doc_id": 154,
+      "title": "EXPLAIN",
+      "url": "https://www.postgresql.org/docs/18/sql-explain.html",
+      "score": 0.19037371206461515,
+      "excerpt": "EXPLAIN EXPLAIN — show the execution plan of a statement Synopsis EXPLAIN [ ( option [, ...] ) ] statement where option can be one of: ANALYZE [ boolean ] VERBOSE [ boolean ] COSTS [ boolean ] SETTINGS [ boolean ] GENERIC_PLAN [ boolean ] BUFFERS [ boolean ] SERIALIZE [ { NONE | TEXT | BINARY } ] WAL [ boolean ] TIMING [ boolean ] SUMMARY [ boolean ] MEMORY [ boolean ] FORMAT { TEXT | XML | JSON | YAML } Description This command displays the execution plan that the PostgreSQL planner generates for the supplied statement. The execution plan shows how the table(s) referenced by the statement will be scanned — by plain sequential scan, index scan, etc. — and if multiple tables are referenced, what join algorithms will be used to bring together the required rows from each input table. The most critical"
+    },
+    {
+      "doc_id": 90,
+      "title": "CREATE STATISTICS",
+      "url": "https://www.postgresql.org/docs/18/sql-createstatistics.html",
+      "score": 0.16808066408934771,
+      "excerpt": "list of multiple column names and/or expressions to build multivariate statistics. In the latter case, separate univariate statistics are built automatically for each expression in the list. table_name The name (optionally schema-qualified) of the table containing the column(s) the statistics are computed on; see ANALYZE for an explanation of the handling of inheritance and partitions. Notes You must be the owner of a table to create a statistics object reading it. Once created, however, the ownership of the statistics object is independent of the underlying table(s). Expression statistics are per-expression and are similar to creating an index on the expression, except that they avoid the overhead of index maintenance. Expression statistics are built automatically for each expression in the statistics object definition. Extended statistics are not currently used by the planner for selectivity estimations made for table joins. This limitation will likely be removed in a future version of PostgreSQL"
+    },
+    {
+      "doc_id": 8,
+      "title": "VACUUM",
+      "url": "https://www.postgresql.org/docs/18/sql-vacuum.html",
+      "score": 0.15154722360155456,
+      "excerpt": "VACUUM VACUUM — garbage-collect and optionally analyze a database Synopsis VACUUM [ ( option [, ...] ) ] [ table_and_columns [, ...] ] where option can be one of: FULL [ boolean ] FREEZE [ boolean ] VERBOSE [ boolean ] ANALYZE [ boolean ] DISABLE_PAGE_SKIPPING [ boolean ] SKIP_LOCKED [ boolean ] INDEX_CLEANUP { AUTO | ON | OFF } PROCESS_MAIN [ boolean ] PROCESS_TOAST [ boolean ] TRUNCATE [ boolean ] PARALLEL integer SKIP_DATABASE_STATS [ boolean ] ONLY_DATABASE_STATS [ boolean ] BUFFER_USAGE_LIMIT size and table_and_columns is: [ ONLY ] table_name [ * ] [ ( column_name [, ...] ) ] Description VACUUM reclaims storage occupied by dead tuples. In normal PostgreSQL operation, tuples that are deleted or obsoleted by an update are not physically removed from their table; they remain present until a VACUUM is done. Therefore it's necessary to do VACUUM periodically, especially on frequently-updated tables. Without"
+    },
+    {
+      "doc_id": 219,
+      "title": "24.1. Routine Vacuuming",
+      "url": "https://www.postgresql.org/docs/18/routine-vacuuming.html",
+      "score": 0.12281041046984957,
+      "excerpt": "rewrite an entire new copy of the table and build new indexes for it. All these options require an ACCESS EXCLUSIVE lock. Note that they also temporarily use extra disk space approximately equal to the size of the table, since the old copies of the table and indexes can't be released until the new ones are complete. Tip If you have a table whose entire contents are deleted on a periodic basis, consider doing it with TRUNCATE rather than using DELETE followed by VACUUM . TRUNCATE removes the entire content of the table immediately, without requiring a subsequent VACUUM or VACUUM FULL to reclaim the now-unused disk space. The disadvantage is that strict MVCC semantics are violated. 24.1.3. Updating Planner Statistics # The PostgreSQL query planner relies on statistical information about the contents of tables in order to generate good plans for queries. These statistics are gathered by the ANALYZE"
+    }
+  ],
+  "abstained": true,
+  "citations": {
+    "status": "not_applicable",
+    "doc_ids": [],
+    "invalid_ids": []
+  },
+  "grounded": false
+}

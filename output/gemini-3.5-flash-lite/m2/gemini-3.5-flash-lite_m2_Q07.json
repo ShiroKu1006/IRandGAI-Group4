@@ -1,0 +1,62 @@
+{
+  "question_id": "Q07",
+  "question": "比較 PostgreSQL 的 DELETE 和 TRUNCATE。哪一種可以只刪除符合條件的資料列？清空整張表時，為什麼 TRUNCATE 可能比較快？",
+  "method": "m2",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "`DELETE` 可以透過指定條件（例如 `WHERE` 子句）來只刪除符合條件的資料列 [D106]。`TRUNCATE` 清空整張表時比較快，是因為它不會實際掃描資料表，並且能立即回收磁碟空間，不需要後續的 `VACUUM` 操作 [D187]。",
+  "usage": {
+    "input_tokens": 1657,
+    "output_tokens": 77,
+    "total_tokens": 1734
+  },
+  "score": 1,
+  "index_snapshot": "index-pg18.json",
+  "skill_id": "evidence-based-comparison",
+  "retrieved_documents": [
+    {
+      "doc_id": 187,
+      "title": "TRUNCATE",
+      "url": "https://www.postgresql.org/docs/18/sql-truncate.html",
+      "score": 0.5906501090815903,
+      "excerpt": "TRUNCATE TRUNCATE — empty a table or set of tables Synopsis TRUNCATE [ TABLE ] [ ONLY ] name [ * ] [, ... ] [ RESTART IDENTITY | CONTINUE IDENTITY ] [ CASCADE | RESTRICT ] Description TRUNCATE quickly removes all rows from a set of tables. It has the same effect as an unqualified DELETE on each table, but since it does not actually scan the tables it is faster. Furthermore, it reclaims disk space immediately, rather than requiring a subsequent VACUUM operation. This is most useful on large tables. Parameters name The name (optionally schema-qualified) of a table to truncate. If ONLY is specified before the table name, only that table is truncated. If ONLY is not specified, the table and all its descendant tables (if any) are truncated. Optionally, * can be specified after the table name to explicitly indicate that descendant tables are included. RESTART"
+    },
+    {
+      "doc_id": 106,
+      "title": "DELETE",
+      "url": "https://www.postgresql.org/docs/18/sql-delete.html",
+      "score": 0.23739074101728666,
+      "excerpt": "returning full details of the deleted rows: DELETE FROM tasks WHERE status = 'DONE' RETURNING *; Delete the row of tasks on which the cursor c_tasks is currently positioned: DELETE FROM tasks WHERE CURRENT OF c_tasks; While there is no LIMIT clause for DELETE , it is possible to get a similar effect using the same method described in the documentation of UPDATE : WITH delete_batch AS ( SELECT l.ctid FROM user_logs AS l WHERE l.status = 'archived' ORDER BY l.creation_date FOR UPDATE LIMIT 10000 ) DELETE FROM user_logs AS dl USING delete_batch AS del WHERE dl.ctid = del.ctid; This use of ctid is only safe because the query is repeatedly run, avoiding the problem of changed ctid s. Compatibility This command conforms to the SQL standard, except that the USING and RETURNING clauses are PostgreSQL extensions, as is the ability to use WITH with DELETE . See Also TRUNCATE"
+    },
+    {
+      "doc_id": 95,
+      "title": "CREATE TRIGGER",
+      "url": "https://www.postgresql.org/docs/18/sql-createtrigger.html",
+      "score": 0.08154880382097711,
+      "excerpt": "TABLE , as the triggered action. This limitation is not hard to work around by creating a user-defined function that executes the desired commands. SQL specifies that multiple triggers should be fired in time-of-creation order. PostgreSQL uses name order, which was judged to be more convenient. SQL specifies that BEFORE DELETE triggers on cascaded deletes fire after the cascaded DELETE completes. The PostgreSQL behavior is for BEFORE DELETE to always fire before the delete action, even a cascading one. This is considered more consistent. There is also nonstandard behavior if BEFORE triggers modify rows or prevent updates during an update that is caused by a referential action. This can lead to constraint violations or stored data that does not honor the referential constraint. The ability to specify multiple actions for a single trigger using OR is a PostgreSQL extension of the SQL standard. The ability to fire triggers for TRUNCATE"
+    },
+    {
+      "doc_id": 140,
+      "title": "DROP TABLE",
+      "url": "https://www.postgresql.org/docs/18/sql-droptable.html",
+      "score": 0.0801025581224774,
+      "excerpt": "DROP TABLE DROP TABLE — remove a table Synopsis DROP TABLE [ IF EXISTS ] name [, ...] [ CASCADE | RESTRICT ] Description DROP TABLE removes tables from the database. Only the table owner, the schema owner, and superuser can drop a table. To empty a table of rows without destroying the table, use DELETE or TRUNCATE . DROP TABLE always removes any indexes, rules, triggers, and constraints that exist for the target table. However, to drop a table that is referenced by a view or a foreign-key constraint of another table, CASCADE must be specified. ( CASCADE will remove a dependent view entirely, but in the foreign-key case it will only remove the foreign-key constraint, not the other table entirely.) Parameters IF EXISTS Do not throw an error if the table does not exist. A notice is issued in this case. name The name (optionally schema-qualified) of the"
+    },
+    {
+      "doc_id": 84,
+      "title": "CREATE PUBLICATION",
+      "url": "https://www.postgresql.org/docs/18/sql-createpublication.html",
+      "score": 0.06311686043699227,
+      "excerpt": "included as part of the publication. Temporary tables, unlogged tables, foreign tables, materialized views, and regular views from the schema will not be part of the publication. When a partitioned table is published via a schema-level publication, all of its existing and future partitions are implicitly considered to be part of the publication, regardless of whether they are from the publication schema or not. So, even operations that are performed directly on a partition are also published via publications that its ancestors are part of. WITH ( publication_parameter [= value ] [, ... ] ) # This clause specifies optional parameters for a publication. The following parameters are supported: publish ( string ) # This parameter determines which DML operations will be published by the new publication to the subscribers. The value is a comma-separated list of operations. The allowed operations are insert , update , delete , and truncate"
+    }
+  ],
+  "abstained": false,
+  "citations": {
+    "status": "valid",
+    "doc_ids": [
+      106,
+      187
+    ],
+    "invalid_ids": []
+  },
+  "grounded": true
+}
