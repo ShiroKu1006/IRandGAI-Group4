@@ -1,0 +1,72 @@
+{
+  "question_id": "Q03",
+  "question": "比較 PostgreSQL 的 CREATE VIEW 與 CREATE MATERIALIZED VIEW。底層的 SELECT 查詢何時執行？哪一種會儲存查詢結果，這些結果又要如何更新？",
+  "method": "m3",
+  "model": "gemini-3.5-flash-lite",
+  "phase": "adaptation",
+  "index_snapshot": "index-pg18.json",
+  "respond": "[INSUFFICIENT_EVIDENCE] 提供的證據缺少關於 `CREATE VIEW` 的執行時機與儲存機制的詳細說明。",
+  "usage": {
+    "input_tokens": 1757,
+    "output_tokens": 30,
+    "total_tokens": 1787
+  },
+  "skill_id": "evidence-based-comparison",
+  "retrieved_documents": [
+    {
+      "doc_id": 78,
+      "title": "CREATE MATERIALIZED VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-creatematerializedview.html",
+      "score": 0.7908397241583761,
+      "excerpt": "materialized view; see Storage Parameters in the CREATE TABLE documentation for more information. All parameters supported for CREATE TABLE are also supported for CREATE MATERIALIZED VIEW . See CREATE TABLE for more information. TABLESPACE tablespace_name The tablespace_name is the name of the tablespace in which the new materialized view is to be created. If not specified, default_tablespace is consulted. query A SELECT , TABLE , or VALUES command. This query will run within a security-restricted operation; in particular, calls to functions that themselves create temporary tables will fail. Also, while the query is running, the search_path is temporarily changed to pg_catalog, pg_temp . WITH [ NO ] DATA This clause specifies whether or not the materialized view should be populated at creation time. If not, the materialized view will be flagged as unscannable and cannot be queried until REFRESH MATERIALIZED VIEW is used. Compatibility CREATE MATERIALIZED VIEW is a PostgreSQL"
+    },
+    {
+      "doc_id": 125,
+      "title": "DROP MATERIALIZED VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-dropmaterializedview.html",
+      "score": 0.7476728704290427,
+      "excerpt": "remove a materialized view Synopsis DROP MATERIALIZED VIEW [ IF EXISTS ] name [, ...] [ CASCADE | RESTRICT ] Description DROP MATERIALIZED VIEW drops an existing materialized view. To execute this command you must be the owner of the materialized view. Parameters IF EXISTS Do not throw an error if the materialized view does not exist. A notice is issued in this case. name The name (optionally schema-qualified) of the materialized view to remove. CASCADE Automatically drop objects that depend on the materialized view (such as other materialized views, or regular views), and in turn all objects that depend on those objects (see Section 5.15 ). RESTRICT Refuse to drop the materialized view if any objects depend on it. This is the default. Examples This command will remove the materialized view called order_summary : DROP MATERIALIZED VIEW order_summary; Compatibility DROP MATERIALIZED VIEW is a PostgreSQL extension. See Also CREATE"
+    },
+    {
+      "doc_id": 26,
+      "title": "ALTER MATERIALIZED VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-altermaterializedview.html",
+      "score": 0.7010857198727934,
+      "excerpt": "VIEW are a subset of those available for ALTER TABLE , and have the same meaning when used for materialized views. See the descriptions for ALTER TABLE for details. Parameters name The name (optionally schema-qualified) of an existing materialized view. column_name Name of an existing column. extension_name The name of the extension that the materialized view is to depend on (or no longer dependent on, if NO is specified). A materialized view that's marked as dependent on an extension is automatically dropped when the extension is dropped. new_column_name New name for an existing column. new_owner The user name of the new owner of the materialized view. new_name The new name for the materialized view. new_schema The new schema for the materialized view. Examples To rename the materialized view foo to bar : ALTER MATERIALIZED VIEW foo RENAME TO bar; Compatibility ALTER MATERIALIZED VIEW is a PostgreSQL extension. See Also CREATE"
+    },
+    {
+      "doc_id": 168,
+      "title": "REFRESH MATERIALIZED VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-refreshmaterializedview.html",
+      "score": 0.6788041005165708,
+      "excerpt": "already populated. Even with this option only one REFRESH at a time may run against any one materialized view. name The name (optionally schema-qualified) of the materialized view to refresh. Notes If there is an ORDER BY clause in the materialized view's defining query, the original contents of the materialized view will be ordered that way; but REFRESH MATERIALIZED VIEW does not guarantee to preserve that ordering. While REFRESH MATERIALIZED VIEW is running, the search_path is temporarily changed to pg_catalog, pg_temp . Examples This command will replace the contents of the materialized view called order_summary using the query from the materialized view's definition, and leave it in a scannable state: REFRESH MATERIALIZED VIEW order_summary; This command will free storage associated with the materialized view annual_statistics_basis and leave it in an unscannable state: REFRESH MATERIALIZED VIEW annual_statistics_basis WITH NO DATA; Compatibility REFRESH MATERIALIZED VIEW is a PostgreSQL extension. See Also CREATE"
+    },
+    {
+      "doc_id": 103,
+      "title": "CREATE VIEW",
+      "url": "https://www.postgresql.org/docs/18/sql-createview.html",
+      "score": 0.6163641833985253,
+      "excerpt": "WHERE r.film_id = f.id) AS avg_rating FROM films f WHERE f.kind = 'Comedy'; This view will support INSERT , UPDATE and DELETE . All the columns from the films table will be updatable, whereas the computed columns country and avg_rating will be read-only. Create a recursive view consisting of the numbers from 1 to 100: CREATE RECURSIVE VIEW public.nums_1_100 (n) AS VALUES (1) UNION ALL SELECT n+1 FROM nums_1_100 WHERE n < 100; Notice that although the recursive view's name is schema-qualified in this CREATE , its internal self-reference is not schema-qualified. This is because the implicitly-created CTE's name cannot be schema-qualified. Compatibility CREATE OR REPLACE VIEW is a PostgreSQL language extension. So is the concept of a temporary view. The WITH ( ... ) clause is an extension as well, as are security barrier views and security invoker views. See Also ALTER VIEW , DROP VIEW , CREATE MATERIALIZED"
+    }
+  ],
+  "abstained": true,
+  "citations": {
+    "status": "not_applicable",
+    "doc_ids": [],
+    "invalid_ids": []
+  },
+  "selected_memory_id": null,
+  "score": 0,
+  "grounded": false,
+  "feedback": "正確辨識一般檢視表的執行時機與儲存方式缺乏節錄支持，但未交代物化檢視表可由 [D78]、[D168] 確認的填入與更新行為，未完成參考答案要求的比較。",
+  "memory_update": {
+    "decision": "SKIP",
+    "reason": "model_skip",
+    "entry": null,
+    "usage": {
+      "input_tokens": 304,
+      "output_tokens": 5,
+      "total_tokens": 309
+    }
+  }
+}

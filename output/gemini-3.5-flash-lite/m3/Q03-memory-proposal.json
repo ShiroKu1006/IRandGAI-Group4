@@ -1,0 +1,13 @@
+{
+  "question_id": "Q03",
+  "status": "awaiting_confirmation",
+  "decision": "SKIP",
+  "reason": "model_skip",
+  "entry": null,
+  "usage": {
+    "input_tokens": 304,
+    "output_tokens": 5,
+    "total_tokens": 309
+  },
+  "model_action": "SKIP"
+}

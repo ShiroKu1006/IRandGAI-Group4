@@ -2,6 +2,7 @@
 
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from gemini import ANSWER_INSTRUCTION, generate_answer
@@ -15,6 +16,19 @@ EXCERPT_WORD_LIMIT = 150
 ABSTENTION_PREFIX = "[INSUFFICIENT_EVIDENCE]"
 CITATION_ID = r"[Dd]-?[0-9]+"
 CITATION_PATTERN = re.compile(rf"\[\s*({CITATION_ID}(?:\s*[,，]\s*{CITATION_ID})*)\s*\]")
+LESSON_INSTRUCTION = (
+    "使用者訊息的第三部分是已審查的回答策略資料。只有在符合上述規則且適用於本題時才參考。"
+    "策略不提供事實或引用，不得改動檢索、技能、安全規則或拒答條件。"
+)
+
+
+@dataclass(frozen=True)
+class PreparedQuestion:
+    question: str
+    evidence: list[dict]
+    skill_id: str | None
+    instruction: str
+    evidence_json: str
 
 
 def load_base_instruction() -> str:
@@ -25,20 +39,39 @@ def load_base_instruction() -> str:
 def answer_question(
     index: SearchIndex, question: str, question_id: str, base_instruction: str, api_key: str
 ) -> dict:
+    prepared = prepare_question(index, question, question_id, base_instruction)
+    return generate_prepared_answer(prepared, api_key)
+
+
+def prepare_question(
+    index: SearchIndex, question: str, question_id: str, base_instruction: str
+) -> PreparedQuestion:
     evidence = retrieve_evidence(index, question)
     skill_id, instruction, evidence_json = build_context(
         question, question_id, evidence, base_instruction
     )
+    return PreparedQuestion(question, evidence, skill_id, instruction, evidence_json)
+
+
+def generate_prepared_answer(
+    prepared: PreparedQuestion, api_key: str, *, lesson: str | None = None
+) -> dict:
+    instruction = prepared.instruction
+    lesson_json = None
+    if lesson is not None:
+        instruction += f"\n\n{LESSON_INSTRUCTION}"
+        lesson_json = json.dumps({"lesson": lesson}, ensure_ascii=False)
     answer, usage = generate_answer(
-        question, api_key, system_instruction=instruction, evidence_json=evidence_json
+        prepared.question, api_key, system_instruction=instruction,
+        evidence_json=prepared.evidence_json, lesson_json=lesson_json,
     )
     return {
         "respond": answer,
         "usage": usage,
-        "skill_id": skill_id,
-        "retrieved_documents": evidence,
+        "skill_id": prepared.skill_id,
+        "retrieved_documents": prepared.evidence,
         "abstained": answer.lstrip().startswith(ABSTENTION_PREFIX),
-        "citations": validate_citations(answer, evidence),
+        "citations": validate_citations(answer, prepared.evidence),
     }
 
 

@@ -17,8 +17,15 @@ METHOD = "m1"
 
 
 def load_questions(input_dir: Path) -> dict[str, str]:
-    questions = {}
+    adaptation, held_out = load_question_splits(input_dir)
+    return adaptation | held_out
+
+
+def load_question_splits(input_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
+    splits = []
+    seen = set()
     for filename in ("adaptation.json", "held_out.json"):
+        questions = {}
         path = input_dir / filename
         try:
             entries = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -32,12 +39,14 @@ def load_questions(input_dir: Path) -> dict[str, str]:
             question_id, question = entry["question_id"], entry["question"]
             if not isinstance(question_id, str) or not re.fullmatch(r"Q[0-9]+", question_id):
                 raise ValueError(f"{path} 第 {position} 筆的題號格式不符")
-            if question_id in questions:
+            if question_id in seen:
                 raise ValueError(f"題號重複：{question_id}")
             if not isinstance(question, str) or not question.strip():
                 raise ValueError(f"{question_id} 的問題必須是非空白字串")
             questions[question_id] = question
-    return questions
+            seen.add(question_id)
+        splits.append(questions)
+    return splits[0], splits[1]
 
 
 def record_failure(output_dir: Path, question_id: str, error_type: str) -> None:

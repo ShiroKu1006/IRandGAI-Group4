@@ -184,15 +184,32 @@ Flask 預設載入 `data/index-pg18.json`。若目前的 PowerShell 曾將 `SEAR
 
 固定查詢、人工相關性判定、TF-IDF 基準結果與 BM25 比較的重現步驟，見 [評估 README](code/backend/evaluation/README.md)。
 
+## 期末專題執行入口
+
+| 目的 | 入口 |
+| --- | --- |
+| 查看正式實驗 | [M1／M2／M3 實驗結果](docs/final-project-results.md) 有分階段比較、逐題評分、記憶提議與原始 JSON。查看或整理這些結果只需讀取檔案。 |
+| 驗證程式與展示 | 依下方 M2、M3 的離線測試命令驗證。網頁可依 [展示步驟](#網頁展示) 操作，無效引用使用 [離線展示](#離線展示無效引用)。 |
+| 重現正式實驗 | 依下方 M1、M2、M3 的順序執行。開始前先確認題庫、API 設定和輸出位置，整輪沿用相同模型及固定索引。 |
+
+下列重現命令使用 Windows PowerShell，在 repository 根目錄啟用 `IRandGAI`。新一輪請為 `$experimentOutputDir` 選一個尚未使用的目錄。續跑同一輪時沿用原目錄。
+
+```powershell
+conda activate IRandGAI
+$experimentOutputDir = 'output/reproduction-01'
+```
+
+重現正式實驗使用既有 `input/`、`code/backend/data/index-pg18.json` 和 Google 官方 Gemini API。若使用合成題，將三種方法的 `--input-dir` 全部指向同一份獨立題庫，在另一個輸出根目錄執行。M3 題庫需要各四題 adaptation 與 held-out，以及對應的 `reference_answers.json`。只需驗證程式時，可使用下方的離線測試與模擬回覆。
+
 ## 期末專題 M1 · Gemini 3.5 Flash-Lite
 
-在 `IRandGAI` 環境執行，並在 repository 根目錄的 `.env` 設定 `GEMINI_API_KEY`。變數名稱見 `.env.example`。若目前的程序已設定同名環境變數，M1 優先使用該值。
+確定本輪可呼叫 Gemini 後，在 repository 根目錄的 `.env` 設定 `GEMINI_API_KEY`。變數名稱見 [.env.example](.env.example)。M1、M2、M3 共用金鑰載入方式，若目前程序已設定同名環境變數，會優先使用該值。
 
 從 repository 根目錄擇一執行：
 
 ```powershell
-python code/backend/experiments/m1.py --question-id Q01
-python code/backend/experiments/m1.py --batch
+python -B code/backend/experiments/m1.py --question-id Q01 --output-dir $experimentOutputDir
+python -B code/backend/experiments/m1.py --batch --output-dir $experimentOutputDir
 ```
 
 預設讀取 `input/adaptation.json` 和 `input/held_out.json`，結果寫入 `output/gemini-3.5-flash-lite/m1/`。開發驗證時可用 `--input-dir` 和 `--output-dir` 指向獨立的題庫與結果目錄。API 呼叫失敗會停止批次，並在結果目錄的 `failures.jsonl` 記錄失敗。重新執行批次會跳過已有結果的題目。
@@ -217,8 +234,8 @@ python -B -m unittest discover -s tests -p test_m2.py -v
 正式執行時，從 repository 根目錄擇一執行以下命令。兩個命令都會呼叫 Gemini，使用與 M1 相同的金鑰設定。`--input-dir` 和 `--output-dir` 可指定獨立題庫和結果目錄。
 
 ```powershell
-python code/backend/experiments/m2.py --question-id Q01
-python code/backend/experiments/m2.py --batch
+python -B code/backend/experiments/m2.py --question-id Q01 --output-dir $experimentOutputDir
+python -B code/backend/experiments/m2.py --batch --output-dir $experimentOutputDir
 ```
 
 每題寫入 `output/gemini-3.5-flash-lite/m2/gemini-3.5-flash-lite_m2_Qxx.json`。批次依序處理 adaptation、held-out 並跳過既有結果。生成失敗會記錄到 `failures.jsonl` 並停止，重新執行即可續跑。引用無效則留存該次回答供評分，詳細欄位見 [M2 結果規範](docs/guidelines.md#期末專題-m2static-rag)。
@@ -260,18 +277,51 @@ python -B demo_invalid_citation.py
 
 在「文件問答」輸入 `What space does VACUUM reclaim from dead tuples?`。應看到「回答含無效引用 [D999999]」，來源清單只顯示可點擊的 `[D08] VACUUM`。展示完成後按 `Ctrl+C`，依平日開發步驟啟動正常 Flask。
 
+## 期末專題 M3 · 自適應記憶
+
+在 repository 根目錄用 `IRandGAI` 執行。先準備同一輪的 M2 基準結果。下列指令沿用 [期末專題執行入口](#期末專題執行入口) 所設的輸出根目錄。兩個目錄參數都填到模型目錄的上一層。評分須依本輪的實際回答與證據填寫。
+
+```powershell
+$m3RunArgs = @('--output-dir', $experimentOutputDir, '--m2-output-dir', $experimentOutputDir)
+python -B code/backend/experiments/m3.py --batch @m3RunArgs
+python -B code/backend/experiments/m3.py --grade Q01 --score 1 --grounded yes --feedback '每項主要主張都有對應的節錄支持。' @m3RunArgs
+python -B code/backend/experiments/m3.py --batch @m3RunArgs
+# 只有程式顯示有效的 ADD 提議時才執行。接受用 approve，退回用 skip。
+python -B code/backend/experiments/m3.py --review-add Q01 --decision approve @m3RunArgs
+```
+
+| 目前進度 | 下一步與執行範圍 |
+| --- | --- |
+| 下一道 adaptation 尚未作答 | `--batch` 產生該題回答並停等評分。 |
+| Adaptation 已作答、待評分 | 對照參考答案與實際節錄，使用 `--grade`。`--grounded` 可填 `yes`、`no` 或 `na`，預期拒答題填 `na`。 |
+| Adaptation 已評分、未產生策略提議 | `--batch` 呼叫 Gemini 產生提議。有效的 `ADD` 會停等審閱。若結果為 `SKIP`，程式會直接提交，並可能接著作答下一題。 |
+| 已有待審閱的 `ADD` | 使用 `--review-add` 登錄 `approve` 或 `skip`。 |
+| Q04 的記憶決定已提交 | 程式自動寫入 `freeze.json`。下次 `--batch` 依序作答所有尚未完成的 held-out 題目。四題都作答後，再用 `--grade` 逐題評分。 |
+
+`--grade` 與 `--review-add` 只執行本機操作。若本次只授權某一題或要求先確認提議，先核對 `--batch` 的續跑行為是否會超出範圍。
+
+預設讀取 `input/` 和 `output/{model}/m2/`，寫入 `output/{model}/m3/`。若既有 M2 基準在另一個輸出根目錄，使用 `--m2-output-dir` 指向該根目錄。作答前會逐題核對 M2 的原題、索引、技能及實際送出的證據。重啟同一輪時需沿用原本的題庫、索引、程式版本和輸出目錄，程式會從待評分、待審閱或尚未完成的呼叫接續。
+
+每題 JSON 保留回答、引用、評分與使用的記憶 ID。`memory.json` 保存策略，`memory-updates.jsonl` 保存最終 ADD／SKIP。`run.json` 記錄本輪版本，`freeze.json` 記錄 held-out 使用的凍結版本。`calls.jsonl` 可用 `attempt_id` 對照開始與結果，並分開統計回答和記憶更新用量。只有開始紀錄的呼叫結果未知，失敗且無用量的呼叫照實記錄。
+
+離線驗證從 `code/backend` 執行下列指令，測試使用合成題、小型索引與模擬 Gemini 回覆。
+
+```powershell
+python -B -m unittest discover -s tests -p test_m3.py -v
+```
+
 ## 期末專題接手
 
-期末需求見 [FinalProject.pdf](期末題目/FinalProject.pdf)。專案目前已有關鍵字搜尋、M1 直接問答批次，以及 M2 靜態 RAG 的批次與網頁模式。M3 的記憶流程沿用 M2 的檢索、上下文和技能路由，相關要求見 PDF §4.2 與 §6。
+期末需求見 [FinalProject.pdf](期末題目/FinalProject.pdf)。專案已有關鍵字搜尋、M1 直接問答批次、M2 靜態 RAG 的批次與網頁模式，以及 M3 自適應記憶批次。M3 沿用 M2 的檢索、上下文和技能路由，相關要求見 PDF §4.2 與 §6。
 
 | 修改範圍 | 先看 |
 | --- | --- |
 | 啟動、API 與索引 | [indexed_app.py](code/backend/indexed_app.py)、[app.py](code/backend/app.py)、[search.py](code/backend/search.py) |
 | 問答、引用與模型呼叫 | [qa.py](code/backend/qa.py)、[gemini.py](code/backend/gemini.py)、[context.md](code/backend/context.md)、[skill_router.py](code/backend/skill_router.py) 和 [skills](code/backend/skills/) |
 | 模式切換和來源顯示 | [App.tsx](code/frontend/src/App.tsx)、[QaResult.tsx](code/frontend/src/QaResult.tsx) |
-| 批次實驗 | [M1](code/backend/experiments/m1.py)、[M2](code/backend/experiments/m2.py)、[題庫與參考答案](input/) 和 [既有實驗輸出](output/) |
+| 批次實驗 | [M1](code/backend/experiments/m1.py)、[M2](code/backend/experiments/m2.py)、[M3](code/backend/experiments/m3.py)、[題庫與參考答案](input/) 和 [既有實驗輸出](output/) |
 
-網頁驗收使用合成題。批次結果保存在 `output/`，需要重現或比較時用 `--output-dir` 指向獨立目錄，保留既有評分與紀錄。變更檢索、提示詞、模型或技能時，先核對共用規範與實驗比較條件。使用 AI 工具時先讀 [AGENTS.md](AGENTS.md) 指向的規範，依任務授權確認可用的設定與 API。
+組員與 AI 工具共用 [接手與操作規範](docs/guidelines.md#期末專題接手與操作規範)。已有的正式實驗可先查 [M1／M2／M3 實驗結果](docs/final-project-results.md)。網頁驗收使用合成題，批次重現使用獨立的 `--output-dir`。
 
 ## 前端檢查
 

@@ -1,0 +1,14 @@
+{
+  "question_id": "Q04",
+  "status": "awaiting_confirmation",
+  "decision": "SKIP",
+  "reason": "malformed",
+  "entry": null,
+  "usage": {
+    "input_tokens": 288,
+    "output_tokens": 10,
+    "total_tokens": 298
+  },
+  "model_action": "SKIP",
+  "format_issue": "markdown_code_fence"
+}

@@ -1,0 +1,12 @@
+{
+  "question_id": "Q02",
+  "status": "awaiting_confirmation",
+  "decision": "SKIP",
+  "reason": "malformed",
+  "entry": null,
+  "usage": {
+    "input_tokens": 286,
+    "output_tokens": 67,
+    "total_tokens": 353
+  }
+}

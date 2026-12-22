@@ -58,10 +58,13 @@ def generate_answer(
     *,
     system_instruction: str = ANSWER_INSTRUCTION,
     evidence_json: str | None = None,
+    lesson_json: str | None = None,
 ) -> tuple[str, dict[str, int | None]]:
     parts = [{"text": question}]
     if evidence_json is not None:
         parts.append({"text": evidence_json})
+    if lesson_json is not None:
+        parts.append({"text": lesson_json})
     try:
         response = requests.post(
             ENDPOINT,

@@ -1,0 +1,4 @@
+{"question_id": "Q01", "decision": "SKIP", "reason": "model_skip", "entry": null, "usage": {"input_tokens": 358, "output_tokens": 5, "total_tokens": 363}}
+{"question_id": "Q02", "decision": "SKIP", "reason": "malformed", "entry": null, "usage": {"input_tokens": 286, "output_tokens": 67, "total_tokens": 353}}
+{"question_id": "Q03", "decision": "SKIP", "reason": "model_skip", "entry": null, "usage": {"input_tokens": 304, "output_tokens": 5, "total_tokens": 309}}
+{"question_id": "Q04", "decision": "SKIP", "reason": "malformed", "entry": null, "usage": {"input_tokens": 288, "output_tokens": 10, "total_tokens": 298}}
