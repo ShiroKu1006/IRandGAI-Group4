@@ -1,4 +1,4 @@
-"""Run the Gemini 3.5 Flash-Lite direct-LLM baseline for the final project."""
+"""Run the direct-LLM baseline for the final project."""
 
 import argparse
 import json
@@ -10,7 +10,8 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from gemini import MODEL, REPO_ROOT, GenerationError, generate_answer, load_api_key
+from gemini import REPO_ROOT, GenerationError
+from llm import add_model_arguments, generate_answer, load_api_key, select_model
 
 
 METHOD = "m1"
@@ -66,9 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--batch", action="store_true", help="Run adaptation then held-out questions")
     parser.add_argument("--input-dir", type=Path, default=REPO_ROOT / "input")
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output")
+    add_model_arguments(parser)
     args = parser.parse_args(argv)
 
     try:
+        llm = select_model(args.provider, args.model)
         questions = load_questions(args.input_dir)
         if not questions:
             raise ValueError("題庫沒有題目")
@@ -77,21 +80,21 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"題庫找不到 {args.question_id}")
             questions = {args.question_id: questions[args.question_id]}
 
-        output_dir = args.output_dir / MODEL / METHOD
+        output_dir = args.output_dir / llm.model / METHOD
         api_key = None
         for question_id, question in questions.items():
-            path = output_dir / f"{MODEL}_{METHOD}_{question_id}.json"
+            path = output_dir / f"{llm.model}_{METHOD}_{question_id}.json"
             if path.exists():
                 print(f"結果已存在，略過 {path}")
                 if not args.batch:
                     return 1
                 continue
             if api_key is None:
-                api_key = load_api_key()
+                api_key = load_api_key(llm)
 
             output_dir.mkdir(parents=True, exist_ok=True)
             try:
-                answer, usage = generate_answer(question, api_key)
+                answer, usage = generate_answer(question, api_key, llm=llm)
             except GenerationError as exc:
                 record_failure(output_dir, question_id, str(exc))
                 raise ValueError(f"{question_id} 呼叫失敗（{exc}），已記錄至 failures.jsonl") from None
@@ -100,7 +103,8 @@ def main(argv: list[str] | None = None) -> int:
                 "question_id": question_id,
                 "question": question,
                 "method": METHOD,
-                "model": MODEL,
+                "provider": llm.provider,
+                "model": llm.model,
                 "respond": answer,
                 "usage": usage,
                 "score": -1,

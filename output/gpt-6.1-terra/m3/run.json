@@ -1,0 +1,23 @@
+{
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "index_snapshot": "index-pg18.json",
+  "index_sha256": "478179de08c74899f3bfb3c575dde0fce34b3d2316034c86063a9ed92a7a0233",
+  "input/adaptation.json": "2dabe9d6573efff2f37c06cb0fef163d7ba9ac9b5cd3bb494daa66bfbc640104",
+  "input/held_out.json": "a7d1124b52640071a4e9aacdce4082d75045518a3552ab10a2093d7261248486",
+  "input/reference_answers.json": "0747e8243c6967d57dfe2d6a259af0f0d39c8755a7d334ad2289031bec0d7d30",
+  "gemini.py": "7ca9e4aada4b85a9ac3112ed1dfb49e605b0096904162c63c3d2ff38cb4ce310",
+  "llm.py": "f946bc1d9c41f10cca3c57eaaf56deb9506be1c091b29ba30fe123531e1a69d1",
+  "qa.py": "ecc24b6b14bb27b7ec0c6fac1a637ce03ccee3adfd4795a7bea75c4595cb3404",
+  "indexer.py": "6fba90665c5971090c6c32092b8b3b3546581973efe3421d7395fd5f52357854",
+  "search.py": "21c92906f2d9cc61d321dbbb0b15474b4e2cdac33fb11e992cc668e99dd37166",
+  "preprocess.py": "fc474dccf40e606f6f2e2724ba33cc488a444aa380e1b6a951bc3061f5345a9f",
+  "context.md": "54061f15fa4e7f3f2e3437dc2ec130d8a6d98122e818add71341d10bd97069f7",
+  "skill_router.py": "c6fb03c4b22fdff07c55631d12ba6a72637743a85ecb8bad048aa2556f1bcb6c",
+  "skills/evidence-based-answering/SKILL.md": "00e576ca223e9958f5c7aefd5af297036203b273432cdbe14d3b5c08249bdeb2",
+  "skills/evidence-based-comparison/SKILL.md": "cfaa4bf37c823505809e9544a57aebdf31494c298e11f9618d718d939e927f0c",
+  "experiments/m1.py": "614119d94f5e305c72c3c2c00098e19bf81cb485930af5d10136961d25b0afda",
+  "experiments/m3.py": "f8f466bb40729f392496e997fb587a5facea576d9ed10e90b683fb0259cbf067",
+  "experiments/m3_state.py": "9ab09109a4fdf26b4706c54bbcdfe6f0150456d01498df1adc02d835ad39523a",
+  "experiments/adaptive_memory.py": "348d5d37c965919de133d2006422cd920f11cfbc15bfe79cb85c45df1c958ef5"
+}

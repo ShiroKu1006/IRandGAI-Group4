@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from gemini import ANSWER_INSTRUCTION, generate_answer
+from llm import ANSWER_INSTRUCTION, DEFAULT_LLM, ModelConfig, generate_answer
 from search import SearchIndex
 from skill_router import route_skill
 
@@ -37,10 +37,11 @@ def load_base_instruction() -> str:
 
 
 def answer_question(
-    index: SearchIndex, question: str, question_id: str, base_instruction: str, api_key: str
+    index: SearchIndex, question: str, question_id: str, base_instruction: str, api_key: str,
+    *, llm: ModelConfig = DEFAULT_LLM,
 ) -> dict:
     prepared = prepare_question(index, question, question_id, base_instruction)
-    return generate_prepared_answer(prepared, api_key)
+    return generate_prepared_answer(prepared, api_key, llm=llm)
 
 
 def prepare_question(
@@ -54,7 +55,7 @@ def prepare_question(
 
 
 def generate_prepared_answer(
-    prepared: PreparedQuestion, api_key: str, *, lesson: str | None = None
+    prepared: PreparedQuestion, api_key: str, *, lesson: str | None = None, llm: ModelConfig = DEFAULT_LLM
 ) -> dict:
     instruction = prepared.instruction
     lesson_json = None
@@ -63,7 +64,7 @@ def generate_prepared_answer(
         lesson_json = json.dumps({"lesson": lesson}, ensure_ascii=False)
     answer, usage = generate_answer(
         prepared.question, api_key, system_instruction=instruction,
-        evidence_json=prepared.evidence_json, lesson_json=lesson_json,
+        evidence_json=prepared.evidence_json, lesson_json=lesson_json, llm=llm,
     )
     return {
         "respond": answer,

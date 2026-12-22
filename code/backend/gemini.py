@@ -10,7 +10,8 @@ import requests
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODEL = "gemini-3.5-flash-lite"
 API_KEY_ENV = "GEMINI_API_KEY"
-ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+MODELS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models"
+ENDPOINT = f"{MODELS_ENDPOINT}/{MODEL}:generateContent"
 ANSWER_INSTRUCTION = "請以問題使用的語言簡潔回答。若資訊不足以可靠作答，請明確說明。只輸出答案文字。"
 TOKEN_FIELDS = {
     "input_tokens": "promptTokenCount",
@@ -27,8 +28,8 @@ class GeminiConfigurationError(ValueError):
     """The backend cannot load a usable Gemini API key."""
 
 
-def load_api_key() -> str:
-    api_key = os.environ.get(API_KEY_ENV, "").strip()
+def load_api_key(key_name: str = API_KEY_ENV) -> str:
+    api_key = os.environ.get(key_name, "").strip()
     if api_key:
         return api_key
 
@@ -41,14 +42,14 @@ def load_api_key() -> str:
         raise GeminiConfigurationError("無法讀取專案根目錄的 .env，請確認檔案權限與 UTF-8 編碼") from None
 
     assignment = re.compile(
-        rf"""[ \t]*(?:export[ \t]+)?{API_KEY_ENV}[ \t]*=[ \t]*(?:"([^"]*)"|'([^']*)'|([^#'"\s]*))[ \t]*(?:#.*)?"""
+        rf"""[ \t]*(?:export[ \t]+)?{re.escape(key_name)}[ \t]*=[ \t]*(?:"([^"]*)"|'([^']*)'|([^#'"\s]*))[ \t]*(?:#.*)?"""
     )
     for line in dotenv.splitlines():
         match = assignment.fullmatch(line)
         if match is not None:
             api_key = next(value for value in match.groups() if value is not None).strip()
     if not api_key:
-        raise GeminiConfigurationError(f"請在專案根目錄的 .env 設定 {API_KEY_ENV}，或設定同名環境變數")
+        raise GeminiConfigurationError(f"請在專案根目錄的 .env 設定 {key_name}，或設定同名環境變數")
     return api_key
 
 
@@ -59,6 +60,7 @@ def generate_answer(
     system_instruction: str = ANSWER_INSTRUCTION,
     evidence_json: str | None = None,
     lesson_json: str | None = None,
+    model: str = MODEL,
 ) -> tuple[str, dict[str, int | None]]:
     parts = [{"text": question}]
     if evidence_json is not None:
@@ -67,7 +69,7 @@ def generate_answer(
         parts.append({"text": lesson_json})
     try:
         response = requests.post(
-            ENDPOINT,
+            ENDPOINT if model == MODEL else f"{MODELS_ENDPOINT}/{model}:generateContent",
             headers={"x-goog-api-key": api_key},
             json={
                 "contents": [{"role": "user", "parts": parts}],

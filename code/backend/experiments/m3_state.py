@@ -9,7 +9,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from experiments.adaptive_memory import MAX_LESSONS
-from gemini import MODEL, GenerationError
+from gemini import GenerationError
+from llm import DEFAULT_LLM, ModelConfig
 
 
 METHOD = "m3"
@@ -60,8 +61,9 @@ def run_lock(directory: Path):
 
 
 class RunFiles:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, llm: ModelConfig = DEFAULT_LLM):
         self.directory = directory
+        self.llm = llm
 
     def path(self, filename: str) -> Path:
         return self.directory / filename
@@ -73,7 +75,7 @@ class RunFiles:
         atomic_write(self.path(filename), json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
     def result_name(self, question_id: str) -> str:
-        return f"{MODEL}_{METHOD}_{question_id}.json"
+        return f"{self.llm.model}_{METHOD}_{question_id}.json"
 
     def save_result(self, result: dict) -> None:
         self.write(self.result_name(result["question_id"]), result)
@@ -106,9 +108,9 @@ class RunFiles:
                 gap = True
                 continue
             result = self.read(filename)
-            expected = {"question": question, "question_id": question_id,
-                        "phase": phase, "method": METHOD, "model": MODEL}
-            if gap or any(result.get(key) != value for key, value in expected.items()):
+            expected = {"question": question, "question_id": question_id, "phase": phase, "method": METHOD}
+            if (gap or not isinstance(result, dict) or not self.llm.matches(result)
+                    or any(result.get(key) != value for key, value in expected.items())):
                 raise ValueError(f"{question_id} 的批次檢查點不一致")
             results[question_id] = result
         return results

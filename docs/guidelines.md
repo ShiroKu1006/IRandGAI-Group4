@@ -8,9 +8,16 @@
 | --- | --- |
 | 查閱正式結果或整理實驗數字 | 先讀 [M1／M2／M3 實驗結果](final-project-results.md)，再依連結對照逐題 JSON、實際節錄、技能 ID、記憶決定與 API 用量紀錄。這類工作直接使用已保存的輸出。 |
 | 啟動、展示或離線驗證 | 使用 [README 的期末專題執行入口](../readme.md#期末專題執行入口) 和 [修改範圍對照](../readme.md#期末專題接手)。網頁驗收用合成題，離線測試使用模擬回覆。 |
-| 重現或接續正式實驗 | 先確認組員授權的題號、階段、輸出目錄與是否允許呼叫 Gemini 或載入 `.env`。新一輪用獨立輸出目錄，接續時使用原本的固定索引與設定。M3 的 `--batch` 可能提交 `SKIP` 後接著作答，凍結後會執行剩餘的 held-out 題目。 |
+| 重現或接續正式實驗 | 先確認組員授權的題號、階段、供應商、模型、輸出目錄與是否允許呼叫 API 或載入 `.env`。新一輪用獨立輸出目錄，接續時使用原本的固定索引與設定。M3 的 `--batch` 可能提交 `SKIP` 後接著作答，凍結後會執行剩餘的 held-out 題目。 |
 
-人工審查以 `input/reference_answers.json` 和結果中的實際節錄為準。任務只要求提出評分或記憶提議供確認時，先回報，等組員確認後才登錄或提交。Held-out 使用同一份凍結記憶。啟用 Gemini 前，確認程式使用官方端點，並讓程式載入金鑰，避免把金鑰內容列入回覆、指令紀錄或文件。
+人工審查以 `input/reference_answers.json` 和結果中的實際節錄為準。任務只要求提出評分或記憶提議供確認時，先回報，等組員確認後才登錄或提交。Held-out 使用同一份凍結記憶。啟用模型 API 前，確認程式使用官方端點，並讓程式載入金鑰，避免把金鑰內容列入回覆、指令紀錄或文件。
+
+### 多模型實驗執行準則
+
+1. **每個模型各跑完整一輪 M1 → M2 → M3。** 同一輪固定供應商、模型 ID 與生成設定。省略 `--provider` 和 `--model` 時使用 `gemini-3.5-flash-lite`。切換至 OpenAI 時使用 `--provider openai --model <模型 ID>`，由官方 Responses API 執行。Gemini 與 OpenAI 分別使用 `GEMINI_API_KEY` 和 `OPENAI_API_KEY`。 [模型設定與命令](../readme.md#批次模型與-api-設定)
+2. **跨模型固定實驗條件。** 沿用同一份 Q01–Q08 題庫、作答順序、adaptation／held-out 分組、參考答案及評分規則。M2 和 M3 使用同一份索引、檢索排序、節錄上限、上下文及技能路由。比較同一方法時沿用該方法的提示詞及兩邊共同支援的生成設定，並記錄兩個 API 各自使用的設定。
+3. **每輪 M3 從空記憶開始。** M3 使用同供應商、同模型的 M2 結果作基準。作答、`--grade`、`--review-add` 與續跑都沿用該輪的模型與目錄參數。Q01–Q04 逐題作答、評分並處理記憶提議。最後一題的決定提交後確認已凍結，再執行 Q05–Q08。策略內容由各輪實驗各自產生，held-out 只讀該輪的凍結記憶。 [M3 執行流程](../readme.md#期末專題-m3--自適應記憶)
+4. **每輪使用獨立輸出目錄。** `--output-dir` 與 `--m2-output-dir` 指到 `<模型 ID>` 的上層。新增模型不覆寫既有 Gemini 結果，續跑時沿用本輪原本的程式、題庫、索引與目錄。彙整時按供應商、模型、方法與階段列出正確率、grounding 和 API 回報用量。M3 的 `ADD` 和 `SKIP` 提議都計入用量，失敗與重試另外記錄。 [正式比較範例](final-project-results.md)
 
 ## 專案結構與模組分工
 
@@ -80,7 +87,7 @@
 
 ## 期末專題 M1（Direct LLM）
 
-期末專題以 [FinalProject.pdf](../期末題目/FinalProject.pdf) 為依據。M1 透過 Google 官方 Gemini API 的 `generateContent` 呼叫 `gemini-3.5-flash-lite`，作為 M2 和 M3 的對照組。正式比較時，三種方法使用相同的模型與生成設定。
+期末專題以 [FinalProject.pdf](../期末題目/FinalProject.pdf) 為依據。M1 是 M2 和 M3 的直接問答對照組。模型選擇、跨模型控制條件與續跑方式依 [多模型實驗執行準則](#多模型實驗執行準則)。
 
 ### 題庫與模型輸入
 
@@ -97,7 +104,7 @@
 
 ### 模型回答與結果檔
 
-**模型只生成 `respond` 的答案文字。** 程式將答案原樣存入 `respond`，並組裝整份結果 JSON。`question_id` 和 `question` 取自題庫，`model` 和 `method` 取自執行設定，`usage` 取自 API 回報的 token 用量。`score` 由程式初始化為 `-1`，評分後填 `0` 或 `1`。未評分的結果排除於正確率計算。
+**模型只生成 `respond` 的答案文字。** 程式將答案原樣存入 `respond`，並組裝整份結果 JSON。`question_id` 和 `question` 取自題庫，`provider`、`model` 和 `method` 取自執行設定，`usage` 取自 API 回報的 token 用量。`score` 由程式初始化為 `-1`，評分後填 `0` 或 `1`。未評分的結果排除於正確率計算。
 
 每題一份 JSON，路徑格式為 `output/{model}/m{num}/{model}_m{num}_Q{num}.json`。例如 `output/gemini-3.5-flash-lite/m1/gemini-3.5-flash-lite_m1_Q01.json`。下方答案與 token 數字為格式示例，實際用量以 API 回報為準。
 
@@ -106,6 +113,7 @@
   "question_id": "Q01",
   "question": "What does VACUUM do in PostgreSQL?",
   "method": "m1",
+  "provider": "gemini",
   "model": "gemini-3.5-flash-lite",
   "respond": "VACUUM reclaims space occupied by dead tuples for reuse.",
   "usage": {
@@ -134,8 +142,8 @@
 
 ## 期末專題 M3（Adaptive RAG）
 
-- 共用 M2 的索引、檢索、節錄、路由、技能、模型與生成設定。每次作答前，以對應的 M2 結果核對原題、索引、文件排名、節錄與技能。M3 以原題匹配策略關鍵詞，最多選一條。同分取較早加入的一條。選到的策略以獨立資料附在證據之後，固定規則優先。
-- 每次實驗從空記憶開始。Adaptation 依題庫順序逐題產生答案，先人工評分，再用一個 Gemini 呼叫提議 `ADD` 或 `SKIP`。提議輸入只有當前題目的問題、回答、評分、簡短回饋及已核准的策略。只審閱通過格式、安全及容量檢查的 `ADD`。最多保存三筆，保留既有策略與順序。人工審閱負責排除語意重複、題目專屬答案和不當策略。
+- 共用 M2 的索引、檢索、節錄、路由、技能、模型與生成設定。每次作答前，以同供應商、同模型的 M2 結果核對原題、索引、文件排名、節錄與技能。過往沒有 `provider` 欄位的基準結果視為 Gemini。M3 以原題匹配策略關鍵詞，最多選一條。同分取較早加入的一條。選到的策略以獨立資料附在證據之後，固定規則優先。
+- 每次實驗從空記憶開始。Adaptation 依題庫順序逐題產生答案，先人工評分，再用本輪所選的模型呼叫一次 API 提議 `ADD` 或 `SKIP`。提議輸入只有當前題目的問題、回答、評分、簡短回饋及已核准的策略。只審閱通過格式、安全及容量檢查的 `ADD`。最多保存三筆，保留既有策略與順序。人工審閱負責排除語意重複、題目專屬答案和不當策略。
 - `score` 由人工對照相同參考答案判定。可回答題的 `grounded=true` 須同時答對、有有效引用且關鍵主張受引用節錄支持。預期拒答題的 `grounded` 為 `null`。結果沿用 M2 欄位，另記 `phase`、`selected_memory_id`、`feedback` 及 `memory_update`。回答與更新用量分開儲存，`SKIP` 的更新用量仍計入。
 - 逐題結果保存評分、待審閱提議及最後決定。以已提交的決定補齊 `memory.json` 和 `memory-updates.jsonl`，同一題的決定只套用一次。`calls.jsonl` 留存呼叫開始與結果，失敗或只有開始紀錄的呼叫如實記錄。第四題決定提交後自動產生 `freeze.json`，held-out 作答前比對凍結版本，只讀記憶。四題 held-out 都作答後才登錄評分。
 

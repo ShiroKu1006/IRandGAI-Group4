@@ -9,8 +9,10 @@ from unittest.mock import Mock, patch
 from experiments import m3, m3_state
 from experiments.adaptive_memory import select_lesson, validate_update
 from indexer import build_index, to_search_index
+from llm import DEFAULT_LLM, OPENAI_ENDPOINT
 from qa import retrieve_evidence
 from skill_router import route_skill
+from test_llm import OPENAI_LLM, OPENAI_MODEL, OPENAI_USAGE, openai_response
 
 
 ANSWER = "Lumina stores labels. [D02]"
@@ -60,9 +62,10 @@ class BatchTests(unittest.TestCase):
         self.root = Path(__file__).resolve().parent / "virtual_m3"
         self.input_dir = self.root / "input"
         self.output_dir = self.root / "output"
-        self.directory = self.output_dir / m3.MODEL / "m3"
+        self.llm = DEFAULT_LLM
+        self.directory = self.output_dir / self.llm.model / "m3"
         self.index_path = self.root / "synthetic-index.json"
-        self.baseline = self.root / "baseline" / m3.MODEL / "m2"
+        self.baseline = self.root / "baseline" / self.llm.model / "m2"
         self.data = {self.index_path: "synthetic-index-v1"}
         self.writes = []
         self.index = to_search_index(build_index([
@@ -86,8 +89,8 @@ class BatchTests(unittest.TestCase):
         ])
         for item in entries:
             evidence = retrieve_evidence(self.index, item["question"])
-            self.seed(self.baseline / f"{m3.MODEL}_m2_{item['question_id']}.json", {
-                **item, "index_snapshot": self.index_path.name, "method": "m2", "model": m3.MODEL,
+            self.seed(self.baseline / f"{self.llm.model}_m2_{item['question_id']}.json", {
+                **item, "index_snapshot": self.index_path.name, "method": "m2", "model": self.llm.model,
                 "retrieved_documents": evidence, "skill_id": route_skill(item["question"]) if evidence else None,
             })
 
@@ -135,14 +138,19 @@ class BatchTests(unittest.TestCase):
 
     def invoke(self, *args, replies=(), status=0):
         out, err = StringIO(), StringIO()
-        responses = [gemini_response(reply) if isinstance(reply, str) else reply for reply in replies]
-        with patch("gemini.requests.post", side_effect=responses) as post, redirect_stdout(out), redirect_stderr(err):
+        openai = self.llm.provider == "openai"
+        response_for = openai_response if openai else gemini_response
+        responses = [response_for(reply) if isinstance(reply, str) else reply for reply in replies]
+        model_args = ("--provider", "openai", "--model", self.llm.model) if openai else ()
+        with patch("requests.post", side_effect=responses) as post, redirect_stdout(out), redirect_stderr(err):
             result = m3.main([
-                *args, "--input-dir", str(self.input_dir), "--output-dir", str(self.output_dir),
+                *args, *model_args, "--input-dir", str(self.input_dir), "--output-dir", str(self.output_dir),
                 "--m2-output-dir", str(self.root / "baseline"),
             ])
         self.assertEqual(result, status, out.getvalue() + err.getvalue())
         self.assertEqual(post.call_count, len(responses))
+        if openai:
+            self.assertTrue(all(call.args[0] == OPENAI_ENDPOINT for call in post.call_args_list))
         return [call.kwargs["json"] for call in post.call_args_list]
 
     def grade(self, question_id, *, score=1, grounded="yes", status=0):
@@ -150,7 +158,7 @@ class BatchTests(unittest.TestCase):
                     "--feedback", "Check every supported claim against the excerpt.", status=status)
 
     def result(self, question_id):
-        return self.read(f"{m3.MODEL}_m3_{question_id}.json")
+        return self.read(f"{self.llm.model}_m3_{question_id}.json")
 
     def read(self, filename):
         return json.loads(self.data[self.directory / filename])
@@ -243,7 +251,7 @@ class BatchTests(unittest.TestCase):
         ])
 
     def test_rejects_m2_mismatch_and_changed_configuration_before_api(self):
-        baseline = self.baseline / f"{m3.MODEL}_m2_Q101.json"
+        baseline = self.baseline / f"{self.llm.model}_m2_Q101.json"
         value = json.loads(self.data[baseline])
         value["retrieved_documents"][0]["excerpt"] = "Incorrect evidence."
         self.seed(baseline, value)
@@ -266,7 +274,49 @@ class BatchTests(unittest.TestCase):
         self.assertIn(self.directory / "freeze.json", self.data)
 
         self.invoke("--batch", replies=[Mock(status_code=503)], status=1)
-        self.assertNotIn(self.directory / f"{m3.MODEL}_m3_Q105.json", self.data)
+        self.assertNotIn(self.directory / f"{self.llm.model}_m3_Q105.json", self.data)
         del self.data[self.directory / "freeze.json"]
         self.invoke("--batch", status=1)
         self.assertNotIn(self.directory / "freeze.json", self.data)
+
+    def test_openai_answers_updates_and_held_out_keep_the_selected_model(self):
+        old_baseline = self.baseline
+        old_model = self.llm.model
+        self.llm = OPENAI_LLM
+        self.directory = self.output_dir / self.llm.model / "m3"
+        self.baseline = self.root / "baseline" / self.llm.model / "m2"
+        for number in range(101, 109):
+            baseline = json.loads(self.data[old_baseline / f"{old_model}_m2_Q{number}.json"])
+            self.seed(self.baseline / f"{OPENAI_MODEL}_m2_Q{number}.json", {
+                **baseline, "provider": "openai", "model": OPENAI_MODEL,
+            })
+
+        first_baseline = self.baseline / f"{OPENAI_MODEL}_m2_Q101.json"
+        saved_baseline = json.loads(self.data[first_baseline])
+        self.seed(first_baseline, {**saved_baseline, "provider": "gemini"})
+        self.invoke("--batch", status=1)
+        self.load_key.assert_not_called()
+        self.seed(first_baseline, saved_baseline)
+        self.invoke("--batch", replies=[ANSWER])
+        self.grade("Q101")
+        proposal, = self.invoke("--batch", replies=[ADD])
+        payload = json.loads(proposal["input"][0]["content"][0]["text"])
+        self.assertEqual(proposal["model"], OPENAI_MODEL)
+        self.assertEqual(payload["score"], 1)
+        self.assertEqual(self.result("Q101")["memory_update"]["usage"], OPENAI_USAGE)
+        self.invoke("--review-add", "Q101", "--decision", "approve")
+        answer, = self.invoke("--batch", replies=[ANSWER])
+        self.assertEqual(json.loads(answer["input"][0]["content"][2]["text"]), {"lesson": LESSON})
+        for qid in ("Q102", "Q103"):
+            self.grade(qid)
+            self.invoke("--batch", replies=[SKIP, ABSTENTION if qid == "Q103" else ANSWER])
+        self.grade("Q104", grounded="na")
+        self.invoke("--batch", replies=[SKIP])
+        self.assertEqual(self.read("run.json")["provider"], "openai")
+        freeze = self.read("freeze.json")
+        self.invoke("--batch", replies=[ANSWER, ANSWER, ANSWER, ABSTENTION])
+        self.assertEqual(self.read("freeze.json"), freeze)
+        for number in range(101, 109):
+            reply = self.result(f"Q{number}")
+            self.assertEqual((reply["provider"], reply["model"], reply["usage"]), ("openai", OPENAI_MODEL, OPENAI_USAGE))
+        self.assertTrue(all(call.args == (OPENAI_LLM,) for call in self.load_key.call_args_list))

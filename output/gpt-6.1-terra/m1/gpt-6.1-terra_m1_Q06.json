@@ -1,0 +1,14 @@
+{
+  "question_id": "Q06",
+  "question": "PostgreSQL 的 CREATE TABLE AS 如何決定新資料表的欄位名稱和資料型別？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "`CREATE TABLE AS` 依查詢的**輸出欄位**建立新資料表：\n\n- **欄位名稱**：使用查詢輸出名稱，例如來源欄位名稱或 `AS` 指定的別名；也可在資料表名稱後明確指定欄位名稱。\n- **資料型別**：使用查詢各輸出運算式經 PostgreSQL 型別解析後的型別；可用 `CAST` 或 `::` 明確指定。\n\n例如：\n\n```sql\nCREATE TABLE new_table AS\nSELECT id AS user_id, price::numeric(10, 2) AS amount\nFROM old_table;\n```\n\n新表的欄位名稱為 `user_id`、`amount`；後者型別為 `numeric(10, 2)`。原表的索引、預設值及約束不會自動複製。",
+  "usage": {
+    "input_tokens": 64,
+    "output_tokens": 557,
+    "total_tokens": 621
+  },
+  "score": 1
+}

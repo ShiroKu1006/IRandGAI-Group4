@@ -1,0 +1,14 @@
+{
+  "question_id": "Q02",
+  "question": "PostgreSQL 的 CREATE VIEW 會建立什麼？底層查詢會在什麼時候執行？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "`CREATE VIEW` 會建立一個由查詢定義的**虛擬資料表**，一般不會儲存查詢結果。\n\n底層查詢不會在建立視圖時執行，而是在每次查詢該視圖時執行。",
+  "usage": {
+    "input_tokens": 68,
+    "output_tokens": 192,
+    "total_tokens": 260
+  },
+  "score": 1
+}

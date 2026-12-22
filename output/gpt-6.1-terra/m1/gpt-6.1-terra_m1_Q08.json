@@ -1,0 +1,14 @@
+{
+  "question_id": "Q08",
+  "question": "我們這組最近一次效能測試中，對 PostgreSQL 18 測試資料表執行 ANALYZE 實際花了幾秒？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "無法得知；目前沒有該次效能測試的紀錄。",
+  "usage": {
+    "input_tokens": 77,
+    "output_tokens": 59,
+    "total_tokens": 136
+  },
+  "score": 1
+}

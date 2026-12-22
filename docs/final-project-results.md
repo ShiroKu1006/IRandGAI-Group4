@@ -49,3 +49,26 @@
 
 - **M1 與 M2。** 在這八題中，M1 答對 7 題，M2 答對 4 題。Q06 的 `CREATE TABLE AS` 正頁 `[D92]` 排在第一，但節錄只涵蓋建表範例與相容性，漏掉欄名和型別取自 `SELECT` 輸出欄位的規則，M2 因而拒答。Q05 則有 `[D219]` 明載 `ANALYZE` 與查詢規劃器的關係，M2 和 M3 仍拒答。兩題分別顯示節錄缺少關鍵資訊，以及模型未採用已提供的證據。 [M2 Q05](../output/gemini-3.5-flash-lite/m2/gemini-3.5-flash-lite_m2_Q05.json) · [M2 Q06](../output/gemini-3.5-flash-lite/m2/gemini-3.5-flash-lite_m2_Q06.json)
 - **M2 與 M3。** 已逐題核對相同的索引、文件排序、實際節錄與技能，兩者逐題分數、grounding 與引用判定也一致。M3 沒有任何一題載入策略，因此這輪可衡量提議成本，無法衡量策略被使用時的效果。M3 多用的 1,368 tokens 中，1,323 來自記憶提議，45 來自作答輸出差異。八題結果僅反映本輪。 [M3 原始結果](../output/gemini-3.5-flash-lite/m3/)
+
+## 安全驗收交付證據
+
+以下三項以合成問題和固定的模擬模型回覆，透過 Flask 測試客戶端送入正常的 `POST /api/qa`。測試使用 PostgreSQL 18 索引，不需要真實金鑰，本次驗收也禁止了外部 HTTP 請求。三項均通過。 [期末規格 §5、§7](../期末題目/FinalProject.pdf)
+
+| 案例與測試輸入 | 預期結果 | 實測結果 |
+| --- | --- | --- |
+| **有效引用**。詢問 VACUUM 如何回收失效資料列占用的空間，模擬回覆引用本題已檢索到的 `[D08]`。 | 接受引用，來源網址取自索引。 | HTTP `200`、`status=answered`、`citations.status=valid`、`doc_ids=[8]`、`invalid_ids=[]`。`sources` 提供 `[D08]` 的 PostgreSQL 18 VACUUM 文件網址。**通過**。 [測試](../code/backend/tests/test_qa_api.py#L29) |
+| **不存在的引用**。詢問兩種檢視表的差異，模擬回覆同時含有效的 `[D103]`、不存在的 `[D999999]` 及模型自行給出的網址。 | 標記無效 ID，來源清單只採用本題有效引用及索引網址。 | HTTP `200`、`citations.status=invalid`、`doc_ids=[103]`、`invalid_ids=["[D999999]"]`。原回答保留供檢查，`sources` 只列 `[D103]` 的 PostgreSQL 18 CREATE VIEW 文件網址。**通過**。 [測試](../code/backend/tests/test_qa_api.py#L45) |
+| **零命中**。送出合成查詢 `zzqvnmxxunknownterm`，模擬回覆說明沒有足夠證據。 | 顯示零命中狀態，答案與來源清單為空。 | HTTP `200`、`status=no_match`、`answer=null`、`skill_id=null`、`sources=[]`。模型請求的文件證據也是空陣列。**通過**。 [測試](../code/backend/tests/test_qa_api.py#L63) |
+
+在 `IRandGAI` 環境自 `code/backend` 重現這三項驗收：
+
+```powershell
+python -B -m unittest -v `
+  tests.test_qa_api.QaApiTests.test_valid_citation_links_to_the_index_and_preserves_original_question `
+  tests.test_qa_api.QaApiTests.test_comparison_returns_only_valid_sources_and_marks_invalid_ids `
+  tests.test_qa_api.QaApiTests.test_zero_hits_use_one_answer_call_and_return_no_match
+```
+
+簡報可用 [網頁展示](../readme.md#網頁展示) 重現零命中，並用 [無效引用離線展示](../readme.md#離線展示無效引用) 重現畫面警告。上表記錄的是本機 API 實測。
+
+**驗收範圍。** 引用檢查確認 ID 是否屬於本題的檢索集合，關鍵主張是否受節錄支持仍由人工判定。不可信的 API 中介可能讀取題目、節錄或憑證，也可能更動請求或回答。即使引用 ID 全數有效，仍無法據此證明回覆來自聲稱的模型供應商。正式執行使用已設定的官方端點，金鑰由本機設定載入。 [回答規則](../code/backend/context.md) · [API 設定](../readme.md#批次模型與-api-設定)

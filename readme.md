@@ -197,19 +197,35 @@ Flask 預設載入 `data/index-pg18.json`。若目前的 PowerShell 曾將 `SEAR
 ```powershell
 conda activate IRandGAI
 $experimentOutputDir = 'output/reproduction-01'
+$llmArgs = @()
 ```
 
-重現正式實驗使用既有 `input/`、`code/backend/data/index-pg18.json` 和 Google 官方 Gemini API。若使用合成題，將三種方法的 `--input-dir` 全部指向同一份獨立題庫，在另一個輸出根目錄執行。M3 題庫需要各四題 adaptation 與 held-out，以及對應的 `reference_answers.json`。只需驗證程式時，可使用下方的離線測試與模擬回覆。
+### 批次模型與 API 設定
 
-## 期末專題 M1 · Gemini 3.5 Flash-Lite
+M1、M2、M3 省略 `--model` 與 `--provider` 時，使用 Google Gemini API 的 `gemini-3.5-flash-lite`。確定本輪可呼叫 API 後，在 repository 根目錄的 `.env` 設定相應的金鑰。程式優先讀取目前程序的同名環境變數。變數名稱見 [.env.example](.env.example)。
 
-確定本輪可呼叫 Gemini 後，在 repository 根目錄的 `.env` 設定 `GEMINI_API_KEY`。變數名稱見 [.env.example](.env.example)。M1、M2、M3 共用金鑰載入方式，若目前程序已設定同名環境變數，會優先使用該值。
+| 模型選項 | 官方 API | 金鑰 |
+| --- | --- | --- |
+| 省略，或指定 `--model gemini-3.5-flash-lite` | Google Gemini `generateContent` | `GEMINI_API_KEY` |
+| `--provider openai --model gpt-6.1-terra` | [OpenAI Responses API](https://developers.openai.com/api/docs/guides/text) | `OPENAI_API_KEY` |
+
+`gemini-`、`gemma-` 開頭的模型 ID 走 Gemini，`gpt-` 或 `o` 加數字開頭的模型 ID 可省略 `--provider openai`。選 OpenAI 時須指定帳戶可用的文字模型 ID。下方為 [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) 的執行例，將 `$llmArgs` 沿用於 M1、M2、M3 和該輪的所有評分、審閱與續跑指令。
+
+```powershell
+$llmArgs = @('--provider', 'openai', '--model', 'gpt-6.1-terra')
+```
+
+每個模型輸出在 `<output-dir>/<model>/m1`、`m2` 或 `m3`。新結果記錄 `provider` 與 `model`。比較不同模型時，每個模型各自跑完整的 M1～M3，使用相同題庫、索引、證據和評分標準。M3 從空記憶開始，並讀取**同供應商、同模型**的 M2 結果來核對證據。正式 Gemini 結果仍可在 [實驗結果](docs/final-project-results.md) 查閱。既有 M3 凍結批次保留當時的執行版本指紋，如需續跑，請使用符合該輪指紋的版本。
+
+重現實驗使用既有 `input/` 和 `code/backend/data/index-pg18.json`。若使用合成題，將三種方法的 `--input-dir` 全部指向同一份獨立題庫，在另一個輸出根目錄執行。M3 題庫需要各四題 adaptation 與 held-out，以及對應的 `reference_answers.json`。只需驗證程式時，可使用下方的離線測試與模擬回覆。
+
+## 期末專題 M1 · 直接問答
 
 從 repository 根目錄擇一執行：
 
 ```powershell
-python -B code/backend/experiments/m1.py --question-id Q01 --output-dir $experimentOutputDir
-python -B code/backend/experiments/m1.py --batch --output-dir $experimentOutputDir
+python -B code/backend/experiments/m1.py --question-id Q01 --output-dir $experimentOutputDir @llmArgs
+python -B code/backend/experiments/m1.py --batch --output-dir $experimentOutputDir @llmArgs
 ```
 
 預設讀取 `input/adaptation.json` 和 `input/held_out.json`，結果寫入 `output/gemini-3.5-flash-lite/m1/`。開發驗證時可用 `--input-dir` 和 `--output-dir` 指向獨立的題庫與結果目錄。API 呼叫失敗會停止批次，並在結果目錄的 `failures.jsonl` 記錄失敗。重新執行批次會跳過已有結果的題目。
@@ -231,14 +247,14 @@ python -B -m unittest discover -s tests -p test_m2.py -v
 | 回覆引用索引中有、本題未提供的 `[D53]` | `invalid`，有效清單不含 `53` | 符合 |
 | 原查詢零命中 | 文件空陣列、技能為 `null`，同一次模擬回答明確拒答 | 符合 |
 
-正式執行時，從 repository 根目錄擇一執行以下命令。兩個命令都會呼叫 Gemini，使用與 M1 相同的金鑰設定。`--input-dir` 和 `--output-dir` 可指定獨立題庫和結果目錄。
+正式執行時，從 repository 根目錄擇一執行以下命令，沿用與 M1 相同的模型與金鑰設定。`--input-dir` 和 `--output-dir` 可指定獨立題庫和結果目錄。
 
 ```powershell
-python -B code/backend/experiments/m2.py --question-id Q01 --output-dir $experimentOutputDir
-python -B code/backend/experiments/m2.py --batch --output-dir $experimentOutputDir
+python -B code/backend/experiments/m2.py --question-id Q01 --output-dir $experimentOutputDir @llmArgs
+python -B code/backend/experiments/m2.py --batch --output-dir $experimentOutputDir @llmArgs
 ```
 
-每題寫入 `output/gemini-3.5-flash-lite/m2/gemini-3.5-flash-lite_m2_Qxx.json`。批次依序處理 adaptation、held-out 並跳過既有結果。生成失敗會記錄到 `failures.jsonl` 並停止，重新執行即可續跑。引用無效則留存該次回答供評分，詳細欄位見 [M2 結果規範](docs/guidelines.md#期末專題-m2static-rag)。
+每題寫入 `<output-dir>/<model>/m2/<model>_m2_Qxx.json`。批次依序處理 adaptation、held-out 並跳過既有結果。生成失敗會記錄到 `failures.jsonl` 並停止，重新執行即可續跑。引用無效則留存該次回答供評分，詳細欄位見 [M2 結果規範](docs/guidelines.md#期末專題-m2static-rag)。
 
 - **Reviewer** 檢查期末規格和期中索引，確認原有搜尋核心已保留持久文件 ID 及全文。
 - **Design** 沿用 M1 的逐題輸出及 Gemini 設定，固定 M2 的檢索上限、證據節錄及引用契約，供 M3 共用。
@@ -282,7 +298,7 @@ python -B demo_invalid_citation.py
 在 repository 根目錄用 `IRandGAI` 執行。先準備同一輪的 M2 基準結果。下列指令沿用 [期末專題執行入口](#期末專題執行入口) 所設的輸出根目錄。兩個目錄參數都填到模型目錄的上一層。評分須依本輪的實際回答與證據填寫。
 
 ```powershell
-$m3RunArgs = @('--output-dir', $experimentOutputDir, '--m2-output-dir', $experimentOutputDir)
+$m3RunArgs = @('--output-dir', $experimentOutputDir, '--m2-output-dir', $experimentOutputDir) + $llmArgs
 python -B code/backend/experiments/m3.py --batch @m3RunArgs
 python -B code/backend/experiments/m3.py --grade Q01 --score 1 --grounded yes --feedback '每項主要主張都有對應的節錄支持。' @m3RunArgs
 python -B code/backend/experiments/m3.py --batch @m3RunArgs
@@ -294,7 +310,7 @@ python -B code/backend/experiments/m3.py --review-add Q01 --decision approve @m3
 | --- | --- |
 | 下一道 adaptation 尚未作答 | `--batch` 產生該題回答並停等評分。 |
 | Adaptation 已作答、待評分 | 對照參考答案與實際節錄，使用 `--grade`。`--grounded` 可填 `yes`、`no` 或 `na`，預期拒答題填 `na`。 |
-| Adaptation 已評分、未產生策略提議 | `--batch` 呼叫 Gemini 產生提議。有效的 `ADD` 會停等審閱。若結果為 `SKIP`，程式會直接提交，並可能接著作答下一題。 |
+| Adaptation 已評分、未產生策略提議 | `--batch` 呼叫本輪所選模型產生提議。有效的 `ADD` 會停等審閱。若結果為 `SKIP`，程式會直接提交，並可能接著作答下一題。 |
 | 已有待審閱的 `ADD` | 使用 `--review-add` 登錄 `approve` 或 `skip`。 |
 | Q04 的記憶決定已提交 | 程式自動寫入 `freeze.json`。下次 `--batch` 依序作答所有尚未完成的 held-out 題目。四題都作答後，再用 `--grade` 逐題評分。 |
 

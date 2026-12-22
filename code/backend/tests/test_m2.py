@@ -6,9 +6,10 @@ from pathlib import Path
 from unittest.mock import Mock, mock_open, patch
 
 from experiments import m1, m2
-from gemini import ANSWER_INSTRUCTION
+from gemini import ANSWER_INSTRUCTION, MODEL
 from indexer import load_search_index
 from qa import retrieve_evidence, validate_citations
+from test_llm import OPENAI_MODEL, OPENAI_USAGE, openai_response
 
 
 VACUUM_QUESTION = "What space does VACUUM reclaim from dead tuples?"
@@ -85,7 +86,7 @@ class BatchTests(unittest.TestCase):
         output_paths = []
         real_open = Path.open
         real_exists = Path.exists
-        existing_names = {f"{m2.MODEL}_m2_{question_id}.json" for question_id in existing_ids}
+        existing_names = {f"{MODEL}_m2_{question_id}.json" for question_id in existing_ids}
 
         def open_path(path, mode="r", **kwargs):
             if mode in ("x", "a"):
@@ -117,7 +118,7 @@ class BatchTests(unittest.TestCase):
         )
         self.assertEqual(status, 0)
         self.assertEqual(key_reads, 1)
-        self.assertEqual(paths, [(f"{m2.MODEL}_m2_{question_id}.json", "x") for question_id in questions])
+        self.assertEqual(paths, [(f"{MODEL}_m2_{question_id}.json", "x") for question_id in questions])
         self.assertEqual([result["question_id"] for result in results], list(questions))
         self.assertEqual([result["respond"] for result in results], answers)
         expected_skills = ["evidence-based-answering", "evidence-based-comparison", None]
@@ -131,7 +132,8 @@ class BatchTests(unittest.TestCase):
 
         self.assertEqual(len(payloads), len(questions))
         for result, body, question in zip(results, payloads, questions.values(), strict=True):
-            self.assertEqual(result["model"], m1.MODEL)
+            self.assertEqual(result["model"], MODEL)
+            self.assertEqual(result["provider"], "gemini")
             self.assertEqual(result["method"], "m2")
             self.assertEqual(result["index_snapshot"], "index-pg18.json")
             self.assertEqual(result["score"], -1)
@@ -158,7 +160,7 @@ class BatchTests(unittest.TestCase):
         )
         self.assertEqual(status, 1)
         self.assertEqual(len(payloads), 2)
-        self.assertEqual(paths, [(f"{m2.MODEL}_m2_Q101.json", "x"), ("failures.jsonl", "a")])
+        self.assertEqual(paths, [(f"{MODEL}_m2_Q101.json", "x"), ("failures.jsonl", "a")])
         self.assertEqual(results[0]["question_id"], "Q101")
         self.assertEqual(results[1]["question_id"], "Q102")
         self.assertEqual(results[1]["error_type"], "HTTP_503")
@@ -184,3 +186,19 @@ class BatchTests(unittest.TestCase):
             "contents": [{"role": "user", "parts": [{"text": VACUUM_QUESTION}]}],
             "systemInstruction": {"parts": [{"text": ANSWER_INSTRUCTION}]},
         })
+
+    def test_openai_batch_preserves_evidence_and_citation_checks(self):
+        status, paths, results, payloads, key_reads = self.run_batch(
+            {"Q101": VACUUM_QUESTION}, [openai_response(VACUUM_ANSWER)],
+            args=("--batch", "--provider", "openai", "--model", OPENAI_MODEL),
+        )
+        self.assertEqual((status, key_reads), (0, 1))
+        self.assertEqual(paths, [(f"{OPENAI_MODEL}_m2_Q101.json", "x")])
+        result, = results
+        body, = payloads
+        self.assertEqual((result["provider"], result["model"], result["usage"]), ("openai", OPENAI_MODEL, OPENAI_USAGE))
+        self.assertEqual(result["citations"], {"status": "valid", "doc_ids": [8], "invalid_ids": []})
+        question, evidence = body["input"][0]["content"]
+        self.assertEqual(question["text"], VACUUM_QUESTION)
+        self.assertEqual([doc["excerpt"] for doc in json.loads(evidence["text"])],
+                         [doc["excerpt"] for doc in result["retrieved_documents"]])
