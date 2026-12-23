@@ -1,0 +1,23 @@
+{
+  "question_id": "Q03",
+  "status": "awaiting_confirmation",
+  "decision": "PENDING",
+  "reason": null,
+  "entry": {
+    "id": "L-Q03",
+    "keywords": [
+      "一般檢視",
+      "物化檢視",
+      "資料庫物件比較"
+    ],
+    "lesson": "比較虛擬與預先計算的資料庫物件時，按建立、讀取、儲存及更新等生命週期環節逐一對照，並區分初次填入與後續更新。",
+    "source_question_id": "Q03"
+  },
+  "usage": {
+    "input_tokens": 462,
+    "output_tokens": 246,
+    "total_tokens": 708
+  },
+  "model_action": "ADD",
+  "raw_response": "{\"action\":\"ADD\",\"keywords\":[\"一般檢視\",\"物化檢視\",\"資料庫物件比較\"],\"lesson\":\"比較虛擬與預先計算的資料庫物件時，按建立、讀取、儲存及更新等生命週期環節逐一對照，並區分初次填入與後續更新。\"}"
+}

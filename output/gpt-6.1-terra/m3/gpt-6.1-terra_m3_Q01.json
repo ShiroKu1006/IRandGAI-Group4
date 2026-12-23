@@ -63,8 +63,8 @@
   "grounded": true,
   "feedback": "正確說明舊資料列版本會因其他交易仍可能看見而暫時保留，並指出 VACUUM 會回收不再需要的版本所占空間，供新資料列重用。兩項主張都有 [D219] 的節錄支持。",
   "memory_update": {
-    "decision": "PENDING",
-    "reason": null,
+    "decision": "ADD",
+    "reason": "approved",
     "entry": {
       "id": "L-Q01",
       "keywords": [

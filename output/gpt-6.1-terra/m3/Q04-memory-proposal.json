@@ -1,0 +1,14 @@
+{
+  "question_id": "Q04",
+  "status": "awaiting_confirmation",
+  "decision": "SKIP",
+  "reason": "capacity",
+  "entry": null,
+  "usage": {
+    "input_tokens": 490,
+    "output_tokens": 229,
+    "total_tokens": 719
+  },
+  "model_action": "ADD",
+  "raw_response": "{\"action\":\"ADD\",\"keywords\":[\"資料庫維護\",\"歷史指標\",\"操作前數值\"],\"lesson\":\"回答資料庫維護指標問題時，應對準指定的資料表與時間點，區分操作前的歷史數值和目前狀態。\"}"
+}
