@@ -1,0 +1,25 @@
+# M3 hashes the experiment inputs and source files byte for byte.
+/input/adaptation.json text eol=lf
+/input/held_out.json text eol=lf
+/input/reference_answers.json text eol=lf
+/code/backend/data/index-pg18.json text eol=lf
+/code/backend/gemini.py text eol=lf
+/code/backend/llm.py text eol=lf
+/code/backend/qa.py text eol=lf
+/code/backend/indexer.py text eol=lf
+/code/backend/search.py text eol=lf
+/code/backend/preprocess.py text eol=lf
+/code/backend/context.md text eol=lf
+/code/backend/skill_router.py text eol=lf
+/code/backend/skills/evidence-based-answering/SKILL.md text eol=lf
+/code/backend/skills/evidence-based-comparison/SKILL.md text eol=lf
+/code/backend/experiments/m1.py text eol=lf
+/code/backend/experiments/m3.py text eol=lf
+/code/backend/experiments/m3_state.py text eol=lf
+/code/backend/experiments/adaptive_memory.py text eol=lf
+
+# M3 compares the saved freeze record with hashes of these checkpoints.
+/output/*/m3/run.json text eol=lf
+/output/*/m3/memory.json text eol=lf
+/output/*/m3/memory-updates.jsonl text eol=lf
+/output/*/m3/freeze.json text eol=lf
