@@ -5,7 +5,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import Mock, mock_open, patch
 
-from experiments import m1, m2
+from experiments.v1 import m1, m2
 from gemini import ANSWER_INSTRUCTION, MODEL
 from indexer import load_search_index
 from qa import retrieve_evidence, validate_citations
@@ -64,6 +64,15 @@ class CitationTests(unittest.TestCase):
 
 
 class RetrievalTests(unittest.TestCase):
+    def test_experiment_selector_does_not_change_web_default(self):
+        index = load_search_index()
+        custom = retrieve_evidence(index, VACUUM_QUESTION, excerpt_selector=lambda *_: "custom")
+        default = retrieve_evidence(index, VACUUM_QUESTION)
+        self.assertTrue(custom)
+        self.assertEqual([row["doc_id"] for row in custom], [row["doc_id"] for row in default])
+        self.assertTrue(all(row["excerpt"] == "custom" for row in custom))
+        self.assertTrue(all(row["excerpt"] != "custom" for row in default))
+
     def test_preserves_rank_and_extracts_evidence_from_full_text(self):
         index = load_search_index()
         _, hits = index.search(VACUUM_QUESTION, top_k=5)

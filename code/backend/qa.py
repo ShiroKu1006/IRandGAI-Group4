@@ -2,17 +2,19 @@
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from experiments.v1.excerpts import select_excerpt as default_excerpt
 from llm import ANSWER_INSTRUCTION, DEFAULT_LLM, ModelConfig, generate_answer
 from search import SearchIndex
 from skill_router import route_skill
 
 
 BACKEND_DIR = Path(__file__).resolve().parent
+ExcerptSelector = Callable[[SearchIndex, list[str], set[str]], str]
 MAX_DOCUMENTS = 5
-EXCERPT_WORD_LIMIT = 150
 ABSTENTION_PREFIX = "[INSUFFICIENT_EVIDENCE]"
 CITATION_ID = r"[Dd]-?[0-9]+"
 CITATION_PATTERN = re.compile(rf"\[\s*({CITATION_ID}(?:\s*[,，]\s*{CITATION_ID})*)\s*\]")
@@ -38,16 +40,17 @@ def load_base_instruction() -> str:
 
 def answer_question(
     index: SearchIndex, question: str, question_id: str, base_instruction: str, api_key: str,
-    *, llm: ModelConfig = DEFAULT_LLM,
+    *, llm: ModelConfig = DEFAULT_LLM, excerpt_selector: ExcerptSelector = default_excerpt,
 ) -> dict:
-    prepared = prepare_question(index, question, question_id, base_instruction)
+    prepared = prepare_question(index, question, question_id, base_instruction, excerpt_selector=excerpt_selector)
     return generate_prepared_answer(prepared, api_key, llm=llm)
 
 
 def prepare_question(
-    index: SearchIndex, question: str, question_id: str, base_instruction: str
+    index: SearchIndex, question: str, question_id: str, base_instruction: str,
+    *, excerpt_selector: ExcerptSelector = default_excerpt,
 ) -> PreparedQuestion:
-    evidence = retrieve_evidence(index, question)
+    evidence = retrieve_evidence(index, question, excerpt_selector=excerpt_selector)
     skill_id, instruction, evidence_json = build_context(
         question, question_id, evidence, base_instruction
     )
@@ -76,27 +79,20 @@ def generate_prepared_answer(
     }
 
 
-def retrieve_evidence(index: SearchIndex, question: str) -> list[dict]:
+def retrieve_evidence(
+    index: SearchIndex, question: str, *, excerpt_selector: ExcerptSelector = default_excerpt,
+) -> list[dict]:
     _, hits = index.search(question, top_k=MAX_DOCUMENTS)
     query_terms = set(index.tokenize(question)).intersection(index.idf)
     evidence = []
     for hit in hits:
         words = index.documents[hit["doc_id"]]["text"].split()
-        start = 0
-        if len(words) > EXCERPT_WORD_LIMIT:
-            matched_terms = [query_terms.intersection(index.tokenize(word)) for word in words]
-            start = max(
-                range(len(words) - EXCERPT_WORD_LIMIT + 1),
-                key=lambda offset: len(
-                    set().union(*matched_terms[offset:offset + EXCERPT_WORD_LIMIT])
-                ),
-            )
         evidence.append({
             "doc_id": hit["doc_id"],
             "title": hit["title"],
             "url": hit["url"],
             "score": hit["score"],
-            "excerpt": " ".join(words[start:start + EXCERPT_WORD_LIMIT]),
+            "excerpt": excerpt_selector(index, words, query_terms),
         })
     return evidence
 

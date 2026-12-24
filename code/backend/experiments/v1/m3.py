@@ -7,11 +7,12 @@ from pathlib import Path
 
 
 if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from experiments.adaptive_memory import UPDATE_INSTRUCTION, select_lesson, update_payload, validate_update
-from experiments.m1 import load_question_splits
-from experiments.m3_state import METHOD, RunFiles, digest, read_json, run_lock
+from experiments.v1.adaptive_memory import UPDATE_INSTRUCTION, select_lesson, update_payload, validate_update
+from experiments.v1.excerpts import select_excerpt
+from experiments.v1.m1 import load_question_splits
+from experiments.v1.m3_state import METHOD, RunFiles, digest, read_json, run_lock
 from gemini import REPO_ROOT
 from indexer import DEFAULT_INDEX_PATH, load_search_index
 from llm import ModelConfig, add_model_arguments, generate_answer, load_api_key, select_model
@@ -21,7 +22,8 @@ from qa import BACKEND_DIR, generate_prepared_answer, load_base_instruction, pre
 CONFIG_FILES = (
     "gemini.py", "llm.py", "qa.py", "indexer.py", "search.py", "preprocess.py", "context.md", "skill_router.py",
     "skills/evidence-based-answering/SKILL.md", "skills/evidence-based-comparison/SKILL.md",
-    "experiments/m1.py", "experiments/m3.py", "experiments/m3_state.py", "experiments/adaptive_memory.py",
+    "experiments/v1/excerpts.py", "experiments/v1/m1.py", "experiments/v1/m3.py",
+    "experiments/v1/m3_state.py", "experiments/v1/adaptive_memory.py",
 )
 ADAPTATION = "adaptation"
 HELD_OUT = "held_out"
@@ -101,7 +103,8 @@ class Experiment:
     def answer(self, question_id: str, question: str, phase: str) -> None:
         if self.index is None:
             self.index = load_search_index(DEFAULT_INDEX_PATH)
-        prepared = prepare_question(self.index, question, question_id, load_base_instruction())
+        prepared = prepare_question(self.index, question, question_id, load_base_instruction(),
+                                    excerpt_selector=select_excerpt)
         baseline = read_json(self.baseline_dir / f"{self.llm.model}_m2_{question_id}.json")
         expected = {
             "question_id": question_id, "question": question, "method": "m2",
@@ -210,8 +213,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--feedback")
     parser.add_argument("--decision", choices=("approve", "skip"))
     parser.add_argument("--input-dir", type=Path, default=REPO_ROOT / "input")
-    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output")
-    parser.add_argument("--m2-output-dir", type=Path, default=REPO_ROOT / "output",
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output" / "v1")
+    parser.add_argument("--m2-output-dir", type=Path, default=REPO_ROOT / "output" / "v1",
                         help="M2 output root, before the model and method subdirectories")
     add_model_arguments(parser)
     args = parser.parse_args(argv)

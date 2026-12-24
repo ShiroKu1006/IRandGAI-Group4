@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from gemini import REPO_ROOT, GenerationError
 from llm import add_model_arguments, generate_answer, load_api_key, select_model
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--question-id", help="Run a single question by its ID")
     mode.add_argument("--batch", action="store_true", help="Run adaptation then held-out questions")
     parser.add_argument("--input-dir", type=Path, default=REPO_ROOT / "input")
-    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output")
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output" / "v1")
     add_model_arguments(parser)
     args = parser.parse_args(argv)
 

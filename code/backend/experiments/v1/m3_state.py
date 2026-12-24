@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from experiments.adaptive_memory import MAX_LESSONS
+from experiments.v1.adaptive_memory import MAX_LESSONS
 from gemini import GenerationError
 from llm import DEFAULT_LLM, ModelConfig
 

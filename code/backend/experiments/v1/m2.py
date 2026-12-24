@@ -7,9 +7,10 @@ from pathlib import Path
 
 
 if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from experiments.m1 import load_questions, record_failure
+from experiments.v1.excerpts import select_excerpt
+from experiments.v1.m1 import load_questions, record_failure
 from gemini import REPO_ROOT, GenerationError
 from indexer import DEFAULT_INDEX_PATH, load_search_index
 from llm import add_model_arguments, load_api_key, select_model
@@ -25,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--question-id", help="Run a single question by its ID")
     mode.add_argument("--batch", action="store_true", help="Run adaptation then held-out questions")
     parser.add_argument("--input-dir", type=Path, default=REPO_ROOT / "input")
-    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output")
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "output" / "v1")
     add_model_arguments(parser)
     args = parser.parse_args(argv)
 
@@ -55,7 +56,8 @@ def main(argv: list[str] | None = None) -> int:
                 output_dir.mkdir(parents=True, exist_ok=True)
 
             try:
-                qa_result = answer_question(index, question, question_id, base_instruction, api_key, llm=llm)
+                qa_result = answer_question(index, question, question_id, base_instruction, api_key,
+                                            llm=llm, excerpt_selector=select_excerpt)
             except GenerationError as exc:
                 record_failure(output_dir, question_id, str(exc))
                 raise ValueError(f"{question_id} 呼叫失敗（{exc}），已記錄至 failures.jsonl") from None

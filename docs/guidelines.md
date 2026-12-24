@@ -106,7 +106,7 @@
 
 **模型只生成 `respond` 的答案文字。** 程式將答案原樣存入 `respond`，並組裝整份結果 JSON。`question_id` 和 `question` 取自題庫，`provider`、`model` 和 `method` 取自執行設定，`usage` 取自 API 回報的 token 用量。`score` 由程式初始化為 `-1`，評分後填 `0` 或 `1`。未評分的結果排除於正確率計算。
 
-每題一份 JSON，路徑格式為 `output/{model}/m{num}/{model}_m{num}_Q{num}.json`。例如 `output/gemini-3.5-flash-lite/m1/gemini-3.5-flash-lite_m1_Q01.json`。下方答案與 token 數字為格式示例，實際用量以 API 回報為準。
+每題一份 JSON，路徑格式為 `output/v1/{model}/m{num}/{model}_m{num}_Q{num}.json`。例如 `output/v1/gemini-3.5-flash-lite/m1/gemini-3.5-flash-lite_m1_Q01.json`。下方答案與 token 數字為格式示例，實際用量以 API 回報為準。
 
 ```json
 {

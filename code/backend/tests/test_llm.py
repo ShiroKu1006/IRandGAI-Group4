@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock, mock_open, patch
 
 import gemini
-from experiments import m1
+from experiments.v1 import m1
 from llm import DEFAULT_LLM, OPENAI_ENDPOINT, ModelConfig, generate_answer, load_api_key, select_model
 
 

@@ -6,8 +6,8 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from experiments import m3, m3_state
-from experiments.adaptive_memory import select_lesson, validate_update
+from experiments.v1 import m3, m3_state
+from experiments.v1.adaptive_memory import select_lesson, validate_update
 from indexer import build_index, to_search_index
 from llm import DEFAULT_LLM, OPENAI_ENDPOINT
 from qa import retrieve_evidence
@@ -118,10 +118,10 @@ class BatchTests(unittest.TestCase):
             ("pathlib.Path.is_file", lambda path: path in self.data),
             ("pathlib.Path.read_text", read_text),
             ("pathlib.Path.iterdir", iterdir),
-            ("experiments.m3_state.atomic_write", self.write),
-            ("experiments.m3_state.digest", fake_digest),
-            ("experiments.m3.digest", fake_digest),
-            ("experiments.m3.run_lock", lambda _: nullcontext()),
+            ("experiments.v1.m3_state.atomic_write", self.write),
+            ("experiments.v1.m3_state.digest", fake_digest),
+            ("experiments.v1.m3.digest", fake_digest),
+            ("experiments.v1.m3.run_lock", lambda _: nullcontext()),
         ):
             stack.enter_context(patch(target, new=implementation))
         stack.enter_context(patch.object(m3, "DEFAULT_INDEX_PATH", self.index_path))

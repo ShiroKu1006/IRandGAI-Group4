@@ -7,7 +7,7 @@ import requests
 
 
 def main() -> int:
-    from experiments.m1 import load_api_key
+    from experiments.v1.m1 import load_api_key
 
     try:
         api_key = load_api_key()
