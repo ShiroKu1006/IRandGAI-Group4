@@ -8,6 +8,3 @@
 __pycache__/
 
 .codex-tmp
-# Local copy retained after the v1 layout migration
-/v1/code/
-/v1/output/
