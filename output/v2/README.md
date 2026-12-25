@@ -1,6 +1,6 @@
 # v2 八題回歸實驗
 
-Gemini 與 GPT 的三種方法均答對 8/8。兩模型的 M2、M3 都有 6/6 題可回答題通過證據檢查。兩輪分開凍結記憶、分開計算用量。[GPT 逐題評分與用量](gpt-results.md) · [Gemini 逐題評分與用量](#gemini)
+Gemini、GPT 與 Gemma 4 31B 的三種方法均答對 8/8。三個模型的 M2、M3 都有 6/6 題可回答題通過證據檢查。各模型獨立凍結記憶、分開計算用量。[Gemma 逐題評分與用量](gemma-results.md) · [GPT 逐題評分與用量](gpt-results.md) · [Gemini 逐題評分與用量](#gemini)
 
 ## Gemini
 

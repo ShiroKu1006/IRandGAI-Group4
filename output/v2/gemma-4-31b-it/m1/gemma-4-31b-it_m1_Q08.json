@@ -1,0 +1,14 @@
+{
+  "question_id": "Q08",
+  "question": "我們這組最近一次效能測試中，對 PostgreSQL 18 測試資料表執行 ANALYZE 實際花了幾秒？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemma-4-31b-it",
+  "respond": "資訊不足，無法回答。",
+  "usage": {
+    "input_tokens": 56,
+    "output_tokens": 6,
+    "total_tokens": 269
+  },
+  "score": 1
+}

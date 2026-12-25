@@ -1,0 +1,14 @@
+{
+  "question_id": "Q06",
+  "question": "PostgreSQL 的 CREATE TABLE AS 如何決定新資料表的欄位名稱和資料型別？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemma-4-31b-it",
+  "respond": "欄位名稱和資料型別由 `SELECT` 查詢結果集（result set）決定：\n\n1.  **欄位名稱**：根據 `SELECT` 列表中定義的欄位名稱或別名（alias）決定。若使用運算式且未指定別名，PostgreSQL 會自動生成名稱。\n2.  **資料型別**：根據 `SELECT` 查詢回傳的各欄位資料型別決定。若為運算式，則以該運算式產出的結果型別為準。",
+  "usage": {
+    "input_tokens": 46,
+    "output_tokens": 115,
+    "total_tokens": 459
+  },
+  "score": 1
+}

@@ -1,0 +1,64 @@
+{
+  "question_id": "Q07",
+  "question": "比較 PostgreSQL 的 DELETE 和 TRUNCATE。哪一種可以只刪除符合條件的資料列？清空整張表時，為什麼 TRUNCATE 可能比較快？",
+  "method": "m2",
+  "version": "v2",
+  "provider": "gemini",
+  "model": "gemma-4-31b-it",
+  "respond": "`DELETE` 可以透過 `WHERE` 子句來刪除符合條件的資料列 [D106]，而 `TRUNCATE` 則快速移除一組表中的所有資料列 [D187]。在清空整張表時，`TRUNCATE` 可能比較快是因為它不會實際掃描資料表 [D187]，且能立即回收磁碟空間，而不需要後續的 `VACUUM` 操作 [D187]。",
+  "usage": {
+    "input_tokens": 1323,
+    "output_tokens": 102,
+    "total_tokens": 1794
+  },
+  "score": 1,
+  "index_snapshot": "index-pg18.json",
+  "skill_id": "evidence-based-comparison",
+  "retrieved_documents": [
+    {
+      "doc_id": 187,
+      "title": "TRUNCATE",
+      "url": "https://www.postgresql.org/docs/18/sql-truncate.html",
+      "score": 0.5906501090815903,
+      "excerpt": "TRUNCATE quickly removes all rows from a set of tables. It has the same effect as an unqualified DELETE on each table, but since it does not actually scan the tables it is faster. Furthermore, it reclaims disk space immediately, rather than requiring a subsequent VACUUM operation. This is most useful on large tables."
+    },
+    {
+      "doc_id": 106,
+      "title": "DELETE",
+      "url": "https://www.postgresql.org/docs/18/sql-delete.html",
+      "score": 0.23739074101728666,
+      "excerpt": "DELETE deletes rows that satisfy the WHERE clause from the specified table. If the WHERE clause is absent, the effect is to delete all rows in the table. The result is a valid, but empty table. Tip TRUNCATE provides a faster mechanism to remove all rows from a table. There are two ways to delete rows in a table using information contained in other tables in the database: using sub-selects, or specifying additional tables in the USING clause. Which technique is more appropriate depends on the specific circumstances. The optional RETURNING clause causes DELETE to compute and return value(s) based on each row actually deleted. Any expression using the table's columns, and/or columns of other tables mentioned in USING , can be computed. The syntax of the RETURNING list is identical to that of the output list of SELECT ."
+    },
+    {
+      "doc_id": 95,
+      "title": "CREATE TRIGGER",
+      "url": "https://www.postgresql.org/docs/18/sql-createtrigger.html",
+      "score": 0.08154880382097711,
+      "excerpt": "CREATE TRIGGER creates a new trigger. CREATE OR REPLACE TRIGGER will either create a new trigger, or replace an existing trigger. The trigger will be associated with the specified table, view, or foreign table and will execute the specified function function_name when certain operations are performed on that table. To replace the current definition of an existing trigger, use CREATE OR REPLACE TRIGGER , specifying the existing trigger's name and parent table. All other properties are replaced. The trigger can be specified to fire before the operation is attempted on a row (before constraints are checked and the INSERT , UPDATE , or DELETE is attempted); or after the operation has completed (after constraints are checked and the INSERT , UPDATE , or DELETE has completed); or instead of the operation (in the case of inserts, updates or deletes on a view)."
+    },
+    {
+      "doc_id": 140,
+      "title": "DROP TABLE",
+      "url": "https://www.postgresql.org/docs/18/sql-droptable.html",
+      "score": 0.0801025581224774,
+      "excerpt": "DROP TABLE removes tables from the database. Only the table owner, the schema owner, and superuser can drop a table. To empty a table of rows without destroying the table, use DELETE or TRUNCATE . DROP TABLE always removes any indexes, rules, triggers, and constraints that exist for the target table. However, to drop a table that is referenced by a view or a foreign-key constraint of another table, CASCADE must be specified. ( CASCADE will remove a dependent view entirely, but in the foreign-key case it will only remove the foreign-key constraint, not the other table entirely.)"
+    },
+    {
+      "doc_id": 84,
+      "title": "CREATE PUBLICATION",
+      "url": "https://www.postgresql.org/docs/18/sql-createpublication.html",
+      "score": 0.06311686043699227,
+      "excerpt": "CREATE PUBLICATION adds a new publication into the current database. The publication name must be distinct from the name of any existing publication in the current database. A publication is essentially a group of tables whose data changes are intended to be replicated through logical replication. See Section 29.1 for details about how publications fit into the logical replication setup."
+    }
+  ],
+  "abstained": false,
+  "citations": {
+    "status": "valid",
+    "doc_ids": [
+      106,
+      187
+    ],
+    "invalid_ids": []
+  },
+  "grounded": true
+}

@@ -1,0 +1,60 @@
+{
+  "question_id": "Q04",
+  "question": "我們這組的 PostgreSQL 18 測試資料表，上一次執行 VACUUM 前有多少筆失效的資料列（dead tuples）？",
+  "method": "m2",
+  "provider": "gemini",
+  "model": "gemma-4-31b-it",
+  "respond": "[INSUFFICIENT_EVIDENCE] 提供的文件中沒有關於特定測試資料表之失效資料列（dead tuples）數量的資訊。",
+  "usage": {
+    "input_tokens": 1692,
+    "output_tokens": 29,
+    "total_tokens": 2075
+  },
+  "score": 1,
+  "index_snapshot": "index-pg18.json",
+  "skill_id": "evidence-based-answering",
+  "retrieved_documents": [
+    {
+      "doc_id": 8,
+      "title": "VACUUM",
+      "url": "https://www.postgresql.org/docs/18/sql-vacuum.html",
+      "score": 0.42452010942216273,
+      "excerpt": "VACUUM VACUUM — garbage-collect and optionally analyze a database Synopsis VACUUM [ ( option [, ...] ) ] [ table_and_columns [, ...] ] where option can be one of: FULL [ boolean ] FREEZE [ boolean ] VERBOSE [ boolean ] ANALYZE [ boolean ] DISABLE_PAGE_SKIPPING [ boolean ] SKIP_LOCKED [ boolean ] INDEX_CLEANUP { AUTO | ON | OFF } PROCESS_MAIN [ boolean ] PROCESS_TOAST [ boolean ] TRUNCATE [ boolean ] PARALLEL integer SKIP_DATABASE_STATS [ boolean ] ONLY_DATABASE_STATS [ boolean ] BUFFER_USAGE_LIMIT size and table_and_columns is: [ ONLY ] table_name [ * ] [ ( column_name [, ...] ) ] Description VACUUM reclaims storage occupied by dead tuples. In normal PostgreSQL operation, tuples that are deleted or obsoleted by an update are not physically removed from their table; they remain present until a VACUUM is done. Therefore it's necessary to do VACUUM periodically, especially on frequently-updated tables. Without"
+    },
+    {
+      "doc_id": 219,
+      "title": "24.1. Routine Vacuuming",
+      "url": "https://www.postgresql.org/docs/18/routine-vacuuming.html",
+      "score": 0.2746422830881263,
+      "excerpt": ". VACUUM creates a substantial amount of I/O traffic, which can cause poor performance for other active sessions. There are configuration parameters that can be adjusted to reduce the performance impact of background vacuuming — see Section 19.10.2 . 24.1.2. Recovering Disk Space # In PostgreSQL , an UPDATE or DELETE of a row does not immediately remove the old version of the row. This approach is necessary to gain the benefits of multiversion concurrency control ( MVCC , see Chapter 13 ): the row version must not be deleted while it is still potentially visible to other transactions. But eventually, an outdated or deleted row version is no longer of interest to any transaction. The space it occupies must then be reclaimed for reuse by new rows, to avoid unbounded growth of disk space requirements. This is done by running VACUUM . The standard form of VACUUM removes dead"
+    },
+    {
+      "doc_id": 223,
+      "title": "19.10. Vacuuming",
+      "url": "https://www.postgresql.org/docs/18/runtime-config-vacuum.html",
+      "score": 0.26057104316257834,
+      "excerpt": "changing table storage parameters. 19.10.4. Freezing # To maintain correctness even after transaction IDs wrap around, PostgreSQL marks rows that are sufficiently old as frozen . These rows are visible to everyone; other transactions do not need to examine their inserting XID to determine visibility. VACUUM is responsible for marking rows as frozen. The following settings control VACUUM 's freezing behavior and should be tuned based on the XID consumption rate of the system and data access patterns of the dominant workloads. See Section 24.1.5 for more information on transaction ID wraparound and tuning these parameters. vacuum_freeze_table_age ( integer ) # VACUUM performs an aggressive scan if the table's pg_class . relfrozenxid field has reached the age specified by this setting. An aggressive scan differs from a regular VACUUM in that it visits every page that might contain unfrozen XIDs or MXIDs, not just those that might contain dead tuples."
+    },
+    {
+      "doc_id": 216,
+      "title": "Chapter 63. Index Access Method Interface Definition",
+      "url": "https://www.postgresql.org/docs/18/indexam.html",
+      "score": 0.12838843956773716,
+      "excerpt": "code. All indexes in PostgreSQL are what are known technically as secondary indexes ; that is, the index is physically separate from the table file that it describes. Each index is stored as its own physical relation and so is described by an entry in the pg_class catalog. The contents of an index are entirely under the control of its index access method. In practice, all index access methods divide indexes into standard-size pages so that they can use the regular storage manager and buffer manager to access the index contents. (All the existing index access methods furthermore use the standard page layout described in Section 66.6 , and most use the same format for index tuple headers; but these decisions are not forced on an access method.) An index is effectively a mapping from some data key values to tuple identifiers , or TIDs , of row versions (tuples)"
+    },
+    {
+      "doc_id": 224,
+      "title": "66.7. Heap-Only Tuples ( HOT )",
+      "url": "https://www.postgresql.org/docs/18/storage-hot.html",
+      "score": 0.10892481651860624,
+      "excerpt": "This can also require new index entries for each updated row, and removal of old versions of rows and their index entries can be expensive. To help reduce the overhead of updates, PostgreSQL has an optimization called heap-only tuples ( HOT ). This optimization is possible when: The update does not modify any columns referenced by the table's indexes, not including summarizing indexes. The only summarizing index method in the core PostgreSQL distribution is BRIN . There is sufficient free space on the page containing the old row for the updated row. In such cases, heap-only tuples provide two optimizations: New index entries are not needed to represent updated rows, however, summary indexes may still need to be updated. When a row is updated multiple times, row versions other than the oldest and the newest can be completely removed during normal operation, including SELECT s, instead of requiring periodic vacuum"
+    }
+  ],
+  "abstained": true,
+  "citations": {
+    "status": "not_applicable",
+    "doc_ids": [],
+    "invalid_ids": []
+  },
+  "grounded": null
+}

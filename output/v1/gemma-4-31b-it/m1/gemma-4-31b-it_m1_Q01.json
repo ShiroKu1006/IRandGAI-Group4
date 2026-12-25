@@ -1,0 +1,14 @@
+{
+  "question_id": "Q01",
+  "question": "在 PostgreSQL 中，VACUUM 會如何處理失效的資料列（dead tuples）？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemma-4-31b-it",
+  "respond": "VACUUM 會掃描表格並識別不再被任何事務需要的失效資料列（dead tuples），將其佔用的空間標記為「可用」，供該表格後續的新資料插入或更新重複使用，但通常不會將空間還給作業系統（除非失效空間位於檔案末尾）。",
+  "usage": {
+    "input_tokens": 46,
+    "output_tokens": 62,
+    "total_tokens": 454
+  },
+  "score": 1
+}

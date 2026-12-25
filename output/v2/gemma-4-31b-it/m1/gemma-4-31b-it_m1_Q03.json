@@ -1,0 +1,14 @@
+{
+  "question_id": "Q03",
+  "question": "比較 PostgreSQL 的 CREATE VIEW 與 CREATE MATERIALIZED VIEW。底層的 SELECT 查詢何時執行？哪一種會儲存查詢結果，這些結果又要如何更新？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemma-4-31b-it",
+  "respond": "**CREATE VIEW**\n*   **執行時機**：每次查詢該視圖時才會執行底層 SELECT 查詢。\n*   **儲存結果**：不儲存結果，僅儲存查詢定義。\n*   **更新方式**：自動更新（始終反映基礎表的最新數據）。\n\n**CREATE MATERIALIZED VIEW**\n*   **執行時機**：建立視圖時或執行更新指令時執行。\n*   **儲存結果**：會將查詢結果儲存在磁碟中。\n*   **更新方式**：需手動執行 `REFRESH MATERIALIZED VIEW` 才能更新數據。",
+  "usage": {
+    "input_tokens": 62,
+    "output_tokens": 136,
+    "total_tokens": 610
+  },
+  "score": 1
+}

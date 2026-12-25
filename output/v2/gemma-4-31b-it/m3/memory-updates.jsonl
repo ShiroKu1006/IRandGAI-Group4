@@ -1,0 +1,4 @@
+{"question_id": "Q01", "decision": "ADD", "reason": "approved", "entry": {"id": "L-Q01", "keywords": ["如何處理", "機制"], "lesson": "解釋該機制的操作流程、其背後的設計目的或底層原理，以及執行後對系統產生的具體影響。", "source_question_id": "Q01"}, "usage": {"input_tokens": 515, "output_tokens": 42, "total_tokens": 1000}}
+{"question_id": "Q02", "decision": "SKIP", "reason": "invalid_json", "entry": null, "usage": {"input_tokens": 442, "output_tokens": 52, "total_tokens": 997}}
+{"question_id": "Q03", "decision": "ADD", "reason": "approved", "entry": {"id": "L-Q03", "keywords": ["比較", "差異"], "lesson": "針對比較類問題，應就題目提出的各個維度（如執行時機、儲存方式、更新機制等），分別詳述兩個對象的特性，確保對比完整且對稱。", "source_question_id": "Q03"}, "usage": {"input_tokens": 578, "output_tokens": 58, "total_tokens": 1055}}
+{"question_id": "Q04", "decision": "SKIP", "reason": "invalid_json", "entry": null, "usage": {"input_tokens": 495, "output_tokens": 64, "total_tokens": 983}}

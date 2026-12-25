@@ -1,0 +1,14 @@
+{
+  "question_id": "Q05",
+  "question": "在 PostgreSQL 中，ANALYZE 會收集哪些統計資訊？哪個元件會使用這些資訊？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemma-4-31b-it",
+  "respond": "**收集的統計資訊：**\n1. 表的總行數與頁數。\n2. 欄位的值分布（最常用值 MCV 與直方圖 Histogram）。\n3. 空值比例（Null fraction）。\n4. 欄位的平均寬度（Average width）。\n5. 物理儲存順序與邏輯值之間的相關性（Correlation）。\n\n**使用元件：**\n查詢規劃器（Query Planner / Optimizer）。",
+  "usage": {
+    "input_tokens": 47,
+    "output_tokens": 97,
+    "total_tokens": 495
+  },
+  "score": 1
+}
