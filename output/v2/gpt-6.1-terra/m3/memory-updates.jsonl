@@ -1,0 +1,4 @@
+{"question_id": "Q01", "decision": "ADD", "reason": "approved", "entry": {"id": "L-Q01", "keywords": ["如何處理"], "lesson": "說明操作時，先交代適用條件，再說明其效果。", "source_question_id": "Q01"}, "usage": {"input_tokens": 551, "output_tokens": 126, "total_tokens": 677}}
+{"question_id": "Q02", "decision": "ADD", "reason": "approved", "entry": {"id": "L-Q02", "keywords": ["會建立什麼", "什麼時候執行"], "lesson": "遇到同時詢問建立結果與執行時機的問題，分別說明產生物件的性質及操作發生的時點，避免混淆建立與使用階段。", "source_question_id": "Q02"}, "usage": {"input_tokens": 531, "output_tokens": 213, "total_tokens": 744}}
+{"question_id": "Q03", "decision": "ADD", "reason": "approved", "entry": {"id": "L-Q03", "keywords": ["比較", "何時執行"], "lesson": "比較多個方案時，依問題所列面向逐項對照，並補充會改變結論的適用例外。", "source_question_id": "Q03"}, "usage": {"input_tokens": 668, "output_tokens": 147, "total_tokens": 815}}
+{"question_id": "Q04", "decision": "SKIP", "reason": "capacity", "entry": null, "usage": {"input_tokens": 579, "output_tokens": 189, "total_tokens": 768}}

@@ -1,0 +1,14 @@
+{
+  "question_id": "Q06",
+  "question": "PostgreSQL 的 CREATE TABLE AS 如何決定新資料表的欄位名稱和資料型別？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "PostgreSQL 的 `CREATE TABLE AS` (CTAS) 決定新資料表欄位名稱與資料型別的方式如下：\n\n1. **資料型別與名稱**：預設情況下，新資料表的欄位名稱和資料型別完全繼承自 `SELECT` 查詢結果中的欄位名稱與型別。\n2. **自訂欄位名稱**：可以在資料表名稱後面加上括號 `(column_name [, ...])` 來明確指定新資料表的欄位名稱，此時欄位數量必須與查詢結果相符。",
+  "usage": {
+    "input_tokens": 46,
+    "output_tokens": 121,
+    "total_tokens": 167
+  },
+  "score": 1
+}

@@ -133,6 +133,8 @@
 
 ## 期末專題 M2（Static RAG）
 
+下列連續視窗規則適用於 v1，網頁問答預設沿用 v1。[v2 回歸實驗](../code/backend/experiments/v2/README.md) 沿用相同題庫、排名和證據上限，改以問法決定 SQL 指令文件的節錄章節。該版本的 M1–M3 預設寫入 `output/v2/{model}/`，M3 僅搭配同一輪的 v2 M2。
+
 - 固定使用 `code/backend/data/index-pg18.json`。將原題交給 `SearchIndex.search`，最多取五筆，維持原排序。每篇從全文選出涵蓋最多不同有效查詢詞的連續 150 詞，同分取較早出現的節錄。
 - M2 共用 M1 的題庫、模型、生成設定及答案格式指示。可信規則與選定技能放在系統指示，原題和文件證據分別放在使用者訊息的兩個部分。沒有命中時不載入技能，證據為空陣列，仍沿用同一次回答呼叫。
 - 結果保留 M1 的欄位，另存 `index_snapshot`、`skill_id`、`retrieved_documents`、`abstained`、`citations` 和 `grounded`。`retrieved_documents` 依搜尋名次記錄 `doc_id`、`title`、`url`、`score` 和實際傳入模型的 `excerpt`。

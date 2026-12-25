@@ -1,0 +1,14 @@
+{
+  "question_id": "Q03",
+  "question": "比較 PostgreSQL 的 CREATE VIEW 與 CREATE MATERIALIZED VIEW。底層的 SELECT 查詢何時執行？哪一種會儲存查詢結果，這些結果又要如何更新？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "- **CREATE VIEW**：只儲存查詢定義，不儲存查詢結果。每次查詢 view 時，PostgreSQL 會根據底層資料執行查詢。\n- **CREATE MATERIALIZED VIEW**：預設在建立時執行查詢並儲存結果；若指定 `WITH NO DATA`，則建立時不執行查詢。之後查詢讀取的是已儲存的結果，不會隨底層資料變動自動更新。\n\n要更新 materialized view，需執行：\n\n```sql\nREFRESH MATERIALIZED VIEW view_name;\n```",
+  "usage": {
+    "input_tokens": 86,
+    "output_tokens": 270,
+    "total_tokens": 356
+  },
+  "score": 1
+}

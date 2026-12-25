@@ -1,0 +1,14 @@
+{
+  "question_id": "Q02",
+  "question": "PostgreSQL 的 CREATE VIEW 會建立什麼？底層查詢會在什麼時候執行？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "建立一個虛擬表格（Virtual Table）。底層查詢會在每次查詢該 View 時執行。",
+  "usage": {
+    "input_tokens": 44,
+    "output_tokens": 20,
+    "total_tokens": 64
+  },
+  "score": 1
+}

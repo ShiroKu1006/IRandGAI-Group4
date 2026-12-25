@@ -1,0 +1,14 @@
+{
+  "question_id": "Q05",
+  "question": "在 PostgreSQL 中，ANALYZE 會收集哪些統計資訊？哪個元件會使用這些資訊？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "`ANALYZE` 會抽樣資料，收集供查詢規劃使用的統計資訊，例如：\n\n- 資料表的估計列數\n- 各欄位的 NULL 比例、相異值數量、常見值及其頻率、值分布直方圖、平均寬度與物理排序相關性\n- 若已建立擴充統計，也可收集多欄位之間的相依性等資訊\n\nPostgreSQL 的**查詢規劃器（planner／optimizer）**會利用這些資訊估計篩選條件的結果筆數與執行成本，進而選擇索引掃描、循序掃描及聯結方式等執行計畫。",
+  "usage": {
+    "input_tokens": 69,
+    "output_tokens": 312,
+    "total_tokens": 381
+  },
+  "score": 1
+}

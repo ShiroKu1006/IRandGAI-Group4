@@ -1,0 +1,14 @@
+{
+  "question_id": "Q07",
+  "question": "比較 PostgreSQL 的 DELETE 和 TRUNCATE。哪一種可以只刪除符合條件的資料列？清空整張表時，為什麼 TRUNCATE 可能比較快？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "- **DELETE** 可搭配 `WHERE`，只刪除符合條件的資料列。\n- **TRUNCATE** 只能清空整張表。它通常較快，因為不必逐列掃描和刪除，而是直接截斷資料檔案，通常也產生較少的 WAL 紀錄。不過，它會取得較強的表級鎖。",
+  "usage": {
+    "input_tokens": 84,
+    "output_tokens": 185,
+    "total_tokens": 269
+  },
+  "score": 1
+}

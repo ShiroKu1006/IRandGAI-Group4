@@ -1,0 +1,14 @@
+{
+  "question_id": "Q04",
+  "question": "我們這組的 PostgreSQL 18 測試資料表，上一次執行 VACUUM 前有多少筆失效的資料列（dead tuples）？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "無法得知；我無法存取你們的資料庫或歷史監控紀錄。需要查看上次 VACUUM 前的統計資料或相關日誌。",
+  "usage": {
+    "input_tokens": 76,
+    "output_tokens": 137,
+    "total_tokens": 213
+  },
+  "score": 1
+}

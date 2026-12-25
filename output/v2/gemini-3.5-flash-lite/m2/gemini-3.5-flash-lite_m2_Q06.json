@@ -1,0 +1,63 @@
+{
+  "question_id": "Q06",
+  "question": "PostgreSQL 的 CREATE TABLE AS 如何決定新資料表的欄位名稱和資料型別？",
+  "method": "m2",
+  "version": "v2",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "新資料表的欄位名稱和資料型別預設會與 `SELECT` 指令的輸出欄位相關聯，但也可以透過提供明確的新欄位名稱清單來覆寫欄位名稱 [D92]。",
+  "usage": {
+    "input_tokens": 1297,
+    "output_tokens": 48,
+    "total_tokens": 1345
+  },
+  "score": 1,
+  "index_snapshot": "index-pg18.json",
+  "skill_id": "evidence-based-answering",
+  "retrieved_documents": [
+    {
+      "doc_id": 92,
+      "title": "CREATE TABLE AS",
+      "url": "https://www.postgresql.org/docs/18/sql-createtableas.html",
+      "score": 0.57125169806575,
+      "excerpt": "CREATE TABLE AS creates a table and fills it with data computed by a SELECT command. The table columns have the names and data types associated with the output columns of the SELECT (except that you can override the column names by giving an explicit list of new column names). CREATE TABLE AS bears some resemblance to creating a view, but it is really quite different: it creates a new table and evaluates the query just once to fill the new table initially. The new table will not track subsequent changes to the source tables of the query. In contrast, a view re-evaluates its defining SELECT statement whenever it is queried. CREATE TABLE AS requires CREATE privilege on the schema used for the table."
+    },
+    {
+      "doc_id": 140,
+      "title": "DROP TABLE",
+      "url": "https://www.postgresql.org/docs/18/sql-droptable.html",
+      "score": 0.4829954983796961,
+      "excerpt": "DROP TABLE removes tables from the database. Only the table owner, the schema owner, and superuser can drop a table. To empty a table of rows without destroying the table, use DELETE or TRUNCATE . DROP TABLE always removes any indexes, rules, triggers, and constraints that exist for the target table. However, to drop a table that is referenced by a view or a foreign-key constraint of another table, CASCADE must be specified. ( CASCADE will remove a dependent view entirely, but in the foreign-key case it will only remove the foreign-key constraint, not the other table entirely.)"
+    },
+    {
+      "doc_id": 179,
+      "title": "SELECT INTO",
+      "url": "https://www.postgresql.org/docs/18/sql-selectinto.html",
+      "score": 0.4709028436909733,
+      "excerpt": "SELECT INTO creates a new table and fills it with data computed by a query. The data is not returned to the client, as it is with a normal SELECT . The new table's columns have the names and data types associated with the output columns of the SELECT ."
+    },
+    {
+      "doc_id": 3,
+      "title": "CREATE TABLE",
+      "url": "https://www.postgresql.org/docs/18/sql-createtable.html",
+      "score": 0.35051586521423955,
+      "excerpt": "CREATE TABLE will create a new, initially empty table in the current database. The table will be owned by the user issuing the command. If a schema name is given (for example, CREATE TABLE myschema.mytable ... ) then the table is created in the specified schema. Otherwise it is created in the current schema. Temporary tables exist in a special schema, so a schema name cannot be given when creating a temporary table. The name of the table must be distinct from the name of any other relation (table, sequence, index, view, materialized view, or foreign table) in the same schema. CREATE TABLE also automatically creates a data type that represents the composite type corresponding to one row of the table. Therefore, tables cannot have the same name as any existing data type in the same schema."
+    },
+    {
+      "doc_id": 42,
+      "title": "ALTER TABLE",
+      "url": "https://www.postgresql.org/docs/18/sql-altertable.html",
+      "score": 0.3478053119586554,
+      "excerpt": "ALTER TABLE changes the definition of an existing table. There are several subforms described below. Note that the lock level required may differ for each subform. An ACCESS EXCLUSIVE lock is acquired unless explicitly noted. When multiple subcommands are given, the lock acquired will be the strictest one required by any subcommand. ADD [ COLUMN ] [ IF NOT EXISTS ] # This form adds a new column to the table, using the same syntax as CREATE TABLE . If IF NOT EXISTS is specified and a column already exists with this name, no error is thrown. DROP [ COLUMN ] [ IF EXISTS ] # This form drops a column from a table. Indexes and table constraints involving the column will be automatically dropped as well."
+    }
+  ],
+  "abstained": false,
+  "citations": {
+    "status": "valid",
+    "doc_ids": [
+      92
+    ],
+    "invalid_ids": []
+  },
+  "grounded": true
+}

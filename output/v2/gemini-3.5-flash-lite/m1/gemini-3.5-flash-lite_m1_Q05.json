@@ -1,0 +1,14 @@
+{
+  "question_id": "Q05",
+  "question": "在 PostgreSQL 中，ANALYZE 會收集哪些統計資訊？哪個元件會使用這些資訊？",
+  "method": "m1",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "ANALYZE 會收集資料表的統計資訊，主要存放在 `pg_statistic`（系統檢視表為 `pg_stats`）中，包含：\n1. **全表與分頁資訊**：資料列總數（tuples）、實際佔用的實體頁面數（pages）。\n2. **欄位級統計**：\n   - **MCL（Most Common Values）**：欄位中最常出現的值及其出現頻率。\n   - **直方圖（Histograms）**：將欄位資料分佈劃分儲存，用以估算特定範圍內的資料分布。\n   - **空值比例（Null Fraction）**：欄位中 NULL 值的百分比。\n   - **平均寬度（Average Width）**：欄位資料的平均位元組大小。\n   - **相異值數量（Distinct Values）**：欄位中不重複值的估計數量（`n_distinct`）。\n\n**使用元件**：\n由 PostgreSQL 的**查詢最佳化工具（Query Optimizer / Planner）**使用，根據這些統計資訊來估算不同執行計畫的成本（Cost），進而選擇最有效率的查詢執行路徑。",
+  "usage": {
+    "input_tokens": 47,
+    "output_tokens": 258,
+    "total_tokens": 305
+  },
+  "score": 1
+}

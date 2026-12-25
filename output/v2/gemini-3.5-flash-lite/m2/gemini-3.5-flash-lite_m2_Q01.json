@@ -1,0 +1,64 @@
+{
+  "question_id": "Q01",
+  "question": "在 PostgreSQL 中，VACUUM 會如何處理失效的資料列（dead tuples）？",
+  "method": "m2",
+  "version": "v2",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "respond": "`VACUUM` 會回收失效資料列（dead tuples）所佔用的儲存空間，使其可供新資料列重複使用 [D08, D219]。一般形式的 `VACUUM` 會簡單地回收空間並使其可供重新利用 [D08]。",
+  "usage": {
+    "input_tokens": 1652,
+    "output_tokens": 63,
+    "total_tokens": 1715
+  },
+  "score": 1,
+  "index_snapshot": "index-pg18.json",
+  "skill_id": "evidence-based-answering",
+  "retrieved_documents": [
+    {
+      "doc_id": 8,
+      "title": "VACUUM",
+      "url": "https://www.postgresql.org/docs/18/sql-vacuum.html",
+      "score": 0.4946571579757493,
+      "excerpt": "VACUUM reclaims storage occupied by dead tuples. In normal PostgreSQL operation, tuples that are deleted or obsoleted by an update are not physically removed from their table; they remain present until a VACUUM is done. Therefore it's necessary to do VACUUM periodically, especially on frequently-updated tables. Without a table_and_columns list, VACUUM processes every table and materialized view in the current database that the current user has permission to vacuum. With a list, VACUUM processes only those table(s). VACUUM ANALYZE performs a VACUUM and then an ANALYZE for each selected table. This is a handy combination form for routine maintenance scripts. See ANALYZE for more details about its processing. Plain VACUUM (without FULL ) simply reclaims space and makes it available for re-use. This form of the command can operate in parallel with normal reading and writing of the table, as an exclusive lock is not obtained."
+    },
+    {
+      "doc_id": 219,
+      "title": "24.1. Routine Vacuuming",
+      "url": "https://www.postgresql.org/docs/18/routine-vacuuming.html",
+      "score": 0.3200172811536811,
+      "excerpt": ". VACUUM creates a substantial amount of I/O traffic, which can cause poor performance for other active sessions. There are configuration parameters that can be adjusted to reduce the performance impact of background vacuuming — see Section 19.10.2 . 24.1.2. Recovering Disk Space # In PostgreSQL , an UPDATE or DELETE of a row does not immediately remove the old version of the row. This approach is necessary to gain the benefits of multiversion concurrency control ( MVCC , see Chapter 13 ): the row version must not be deleted while it is still potentially visible to other transactions. But eventually, an outdated or deleted row version is no longer of interest to any transaction. The space it occupies must then be reclaimed for reuse by new rows, to avoid unbounded growth of disk space requirements. This is done by running VACUUM . The standard form of VACUUM removes dead"
+    },
+    {
+      "doc_id": 223,
+      "title": "19.10. Vacuuming",
+      "url": "https://www.postgresql.org/docs/18/runtime-config-vacuum.html",
+      "score": 0.3036212626935882,
+      "excerpt": "changing table storage parameters. 19.10.4. Freezing # To maintain correctness even after transaction IDs wrap around, PostgreSQL marks rows that are sufficiently old as frozen . These rows are visible to everyone; other transactions do not need to examine their inserting XID to determine visibility. VACUUM is responsible for marking rows as frozen. The following settings control VACUUM 's freezing behavior and should be tuned based on the XID consumption rate of the system and data access patterns of the dominant workloads. See Section 24.1.5 for more information on transaction ID wraparound and tuning these parameters. vacuum_freeze_table_age ( integer ) # VACUUM performs an aggressive scan if the table's pg_class . relfrozenxid field has reached the age specified by this setting. An aggressive scan differs from a regular VACUUM in that it visits every page that might contain unfrozen XIDs or MXIDs, not just those that might contain dead tuples."
+    },
+    {
+      "doc_id": 216,
+      "title": "Chapter 63. Index Access Method Interface Definition",
+      "url": "https://www.postgresql.org/docs/18/indexam.html",
+      "score": 0.14960012311304316,
+      "excerpt": "code. All indexes in PostgreSQL are what are known technically as secondary indexes ; that is, the index is physically separate from the table file that it describes. Each index is stored as its own physical relation and so is described by an entry in the pg_class catalog. The contents of an index are entirely under the control of its index access method. In practice, all index access methods divide indexes into standard-size pages so that they can use the regular storage manager and buffer manager to access the index contents. (All the existing index access methods furthermore use the standard page layout described in Section 66.6 , and most use the same format for index tuple headers; but these decisions are not forced on an access method.) An index is effectively a mapping from some data key values to tuple identifiers , or TIDs , of row versions (tuples)"
+    },
+    {
+      "doc_id": 224,
+      "title": "66.7. Heap-Only Tuples ( HOT )",
+      "url": "https://www.postgresql.org/docs/18/storage-hot.html",
+      "score": 0.12692081947652203,
+      "excerpt": "This can also require new index entries for each updated row, and removal of old versions of rows and their index entries can be expensive. To help reduce the overhead of updates, PostgreSQL has an optimization called heap-only tuples ( HOT ). This optimization is possible when: The update does not modify any columns referenced by the table's indexes, not including summarizing indexes. The only summarizing index method in the core PostgreSQL distribution is BRIN . There is sufficient free space on the page containing the old row for the updated row. In such cases, heap-only tuples provide two optimizations: New index entries are not needed to represent updated rows, however, summary indexes may still need to be updated. When a row is updated multiple times, row versions other than the oldest and the newest can be completely removed during normal operation, including SELECT s, instead of requiring periodic vacuum"
+    }
+  ],
+  "abstained": false,
+  "citations": {
+    "status": "valid",
+    "doc_ids": [
+      8,
+      219
+    ],
+    "invalid_ids": []
+  },
+  "grounded": true
+}

@@ -1,0 +1,85 @@
+[
+  {
+    "id": "D01",
+    "question": "PostgreSQL CREATE SEQUENCE 的用途是什麼？",
+    "required": [
+      "creates a new sequence number generator"
+    ]
+  },
+  {
+    "id": "D02",
+    "question": "PostgreSQL CREATE DATABASE 需要什麼權限？",
+    "required": [
+      "superuser or have the special createdb privilege"
+    ]
+  },
+  {
+    "id": "D03",
+    "question": "PostgreSQL CREATE EXTENSION 載入何種物件？",
+    "required": [
+      "loads a new extension into the current database"
+    ]
+  },
+  {
+    "id": "D04",
+    "question": "PostgreSQL CREATE INDEX 的 UNIQUE 選項作用是什麼？",
+    "required": [
+      "check for duplicate values"
+    ]
+  },
+  {
+    "id": "D05",
+    "question": "PostgreSQL DROP SCHEMA 的 IF EXISTS 參數如何處理不存在的物件？",
+    "required": [
+      "do not throw an error if the schema does not exist",
+      "a notice is issued"
+    ]
+  },
+  {
+    "id": "D06",
+    "question": "PostgreSQL DROP INDEX 的 CONCURRENTLY 選項可避免鎖住哪些操作？",
+    "required": [
+      "without locking out concurrent selects, inserts, updates, and deletes"
+    ]
+  },
+  {
+    "id": "D07",
+    "question": "請給 PostgreSQL CREATE SCHEMA 建立 schema 的範例。",
+    "required": [
+      "create schema myschema;"
+    ]
+  },
+  {
+    "id": "D08",
+    "question": "請示範 PostgreSQL CREATE EXTENSION 安裝 hstore 的 SQL 範例。",
+    "required": [
+      "create extension hstore schema"
+    ]
+  },
+  {
+    "id": "D09",
+    "question": "請比較 PostgreSQL CREATE ROLE 與 CREATE DATABASE 各建立何種物件。",
+    "required": [
+      "adds a new role to a postgresql database cluster",
+      "creates a new postgresql database"
+    ]
+  },
+  {
+    "id": "D10",
+    "question": "比較 PostgreSQL DROP TABLE 和 DROP SCHEMA 的移除對象。",
+    "required": [
+      "drop table removes tables",
+      "drop schema removes schemas"
+    ]
+  },
+  {
+    "id": "D11",
+    "question": "我們自行執行 PostgreSQL CREATE INDEX 的實際耗時是幾秒？",
+    "required": []
+  },
+  {
+    "id": "D12",
+    "question": "小組的 PostgreSQL CREATE TABLESPACE 在哪個私人路徑？",
+    "required": []
+  }
+]

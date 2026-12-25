@@ -1,0 +1,14 @@
+{
+  "question_id": "Q01",
+  "question": "在 PostgreSQL 中，VACUUM 會如何處理失效的資料列（dead tuples）？",
+  "method": "m1",
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "respond": "PostgreSQL 的一般 `VACUUM` 會清理已不再可能被任何交易看到的失效資料列，並清除相關的索引項目，使空間可供後續資料列重用。\n\n一般情況下，這些空間不會歸還給作業系統；若要回收檔案空間，可使用會重寫資料表的 `VACUUM FULL`，但它需要獨佔鎖。",
+  "usage": {
+    "input_tokens": 64,
+    "output_tokens": 213,
+    "total_tokens": 277
+  },
+  "score": 1
+}
