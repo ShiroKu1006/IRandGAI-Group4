@@ -33,11 +33,13 @@ project1/
 │   └── backend/            # 共用 API、搜尋引擎與索引
 │       └── experiments/
 │           ├── v1/         # M1、M2、M3 與節錄規則
-│           └── v2/         # 預留
+│           └── v2/         # 依問法選取文件章節，調整 M3 記憶策略比對
 └── output/
     ├── v1/                 # 既有實驗結果
-    └── v2/                 # 預留
+    └── v2/                 # Gemini 與 GPT 的八題回歸實驗結果
 ```
+
+v2 的離線驗證、批次執行與續跑方式見 [v2 執行說明](code/backend/experiments/v2/README.md)。逐題評分、證據檢查與 token 用量見 [Gemini 實驗結果](output/v2/README.md) 和 [GPT 實驗結果](output/v2/gpt-results.md)。
 
 ## 前端：第一次安裝與啟動
 
